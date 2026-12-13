@@ -1,1 +1,125 @@
-# Tugas-Besar-Deep-Learning
+# Replikasi JointMatch: Klasifikasi Teks Semi-Supervised pada AG News
+
+Tugas Besar Pembelajaran Mendalam (IF25-40401), Teknik Informatika, Institut Teknologi Sumatera.
+
+---
+
+## Daftar Anggota Kelompok
+
+| No | Nama | NIM | Bagian |
+| :---: | :--- | :--- | :---: |
+| 1 | (isi) | (isi) | E1 |
+| 2 | (isi) | (isi) | E2 |
+| 3 | (isi) | (isi) | E3 |
+| 4 | (isi) | (isi) | E4 |
+| 5 | (isi) | (isi) | E5 |
+
+---
+
+## Paper yang Direproduksi
+
+Zou, H. P., & Caragea, C. (2023). *JointMatch: A Unified Approach for Diverse and Collaborative Pseudo-Labeling to Semi-Supervised Text Classification*. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP 2023), pp. 7290–7301. https://aclanthology.org/2023.emnlp-main.451/ (`arXiv:2310.14583`)
+
+* **Kode penulis:** [HenryPengZou/JointMatch](https://github.com/HenryPengZou/JointMatch)
+* **Yang direproduksi:** model utama **JointMatch** pada dataset benchmark **AG News** (4 kelas topik berita: *World*, *Sports*, *Business*, *Sci/Tech*) dengan pengaturan *10-shot* (`10` label per kelas, `5` *seed*).
+* **Angka target (Tabel 3 paper):** Accuracy `87,68% ± 0,5`, Macro-F1 `87,64% ± 0,5`.
+* **Ambang "Tercapai" (`≥ 95%` dari angka paper):** Accuracy `≥ 83,30%`, Macro-F1 `≥ 83,26%`.
+* Dataset lain di paper (Yahoo! Answer, IMDB, Empathetic Dialogues, GoEmotions, Hurricane) dan model pembanding lama (UDA, MixText, FixMatch, SAT) tidak direproduksi penuh pada baseline; fokus diarahkan pada model terbaik yang diusulkan paper (**JointMatch**).
+* Pemetaan bagian paper ke kode, beserta semua perbedaannya: [PAPER_TO_CODE.md](PAPER_TO_CODE.md).
+
+---
+
+## Dataset
+
+Zhang, X., Zhao, J., & LeCun, Y. (2015). *Character-level Convolutional Networks for Text Classification*. Advances in Neural Information Processing Systems (NeurIPS 2015).
+
+Notebook mengunduh langsung salinan dataset AG News (termasuk kolom augmentasi `synonym_aug` dan `back_translation`) dari repositori resmi penulis: `https://raw.githubusercontent.com/HenryPengZou/JointMatch/main/data/ag_news/` (sekitar 24 MB total, tidak disimpan di repository ini dan otomatis di-*cache* ke Google Drive).
+
+| File | Jumlah / Kelas | Total Sampel | Dipakai Sebagai |
+| :--- | :---: | :---: | :--- |
+| `train.csv` | 5.000 | 20.000 | Di tiap *seed*: **10/kelas** (40) data latih berlabel + **4.990/kelas** (19.960) data latih tak berlabel |
+| `dev.csv` | 2.000 | 8.000 | Data validasi & *early stopping* |
+| `test.csv` | 1.900 | 7.600 | Data uji akhir |
+
+---
+
+## Struktur Repository
+
+```text
+Tugas-Besar-Deep-Learning/
+├── README.md                                  # dokumen ini
+├── PAPER_TO_CODE.md                           # peta bagian paper -> kode dan perbedaannya
+├── .gitignore                                 # pengecualian file besar & folder internal
+├── paper/                                     # paper rujukan
+├── docs/                                      # bahan laporan dan presentasi
+├── baseline/
+│   ├── README.md                              # rincian konfigurasi & perbedaan baseline dengan paper
+│   ├── JointMatch_Baseline_AGNews.ipynb       # baseline reproduksi paper (AG News, 5 seed)
+│   └── hasil/                                 # metrik, riwayat latih, dan gambar baseline
+└── eksperimen/
+    ├── E1/                                    # satu folder per anggota
+    │   ├── README.md                          # rancangan, hasil, dan analisis
+    │   ├── E1.ipynb                           # salinan baseline dengan satu perubahan
+    │   └── hasil/                             # metrik dan gambar hasil eksperimen
+    └── E2/ … E5/
+```
+
+Semua notebook bersifat mandiri (tidak bergantung pada file lain di repository) dan dijalankan di Google Colab dengan GPU (L4 / A100 / T4).
+
+---
+
+## Baseline
+
+[baseline/JointMatch_Baseline_AGNews.ipynb](baseline/JointMatch_Baseline_AGNews.ipynb) mengikuti kode resmi penulis (`panel_main.py`, `main.py`, `dataloader.py`, `netgroup.py`, `criterions.py`): PyTorch & HuggingFace Transformers, 2 jaringan `bert-base-uncased` berbeda inisialisasi ($f$ dan $g$), `AdamW` (`lr = 1e-5`, `eps = 1e-8`), `batch_size = 8`, `ul_ratio = 10`, `max_length = 255`, *weak augmentation* (`synonym_aug` 30% + *online* WordNet 5%), *strong augmentation* (`back_translation` EN→DE→EN), *adaptive local threshold* ($\tau = 0,98$, $\lambda = 0,9$), *cross-labeling*, *weighted disagreement & agreement* ($\delta = 0,9$), validasi tiap `25` *step* pada `dev.csv`, *early stopping* (`patience = 10`), dan evaluasi 5 *seed* (`0, 1, 2, 3, 4`). Penjelasan rincinya tersedia di [baseline/README.md](baseline/README.md).
+
+**Cara menjalankan:**
+1. Buka notebook di Google Colab (*File → Open notebook → GitHub*).
+2. Pilih *Runtime → Change runtime type → GPU* (L4 / A100 / T4).
+3. Jalankan *Runtime → Run all* (dataset otomatis diunduh ke Google Drive pada `MyDrive/JointMatch_TubesDL/data_cache/ag_news/`).
+4. Sel akhir menyimpan hasil ke `MyDrive/JointMatch_TubesDL/results/baseline_jointmatch_agnews/`: *checkpoint* terbaik (`checkpoints/`), `summary_per_seed.csv`, `summary_avgrun.csv`, `training_statistics_seed*.csv`, `config_used.json`, `learning_curves.png`, `pseudo_label_quantity_quality.png`, `classwise_pseudo_labels.png`, dan `confmat_norm.png`. Salinan hasilnya (tanpa file model `.pt`) disimpan di `baseline/hasil/`.
+
+---
+
+## Eksperimen Tambahan
+
+Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota mengusulkan dan mengerjakan satu eksperimen di foldernya sendiri (`eksperimen/E<n>/`), lalu mengisi kolom `(isi)`.
+
+### Aturan Bersama
+* Kerjakan di `eksperimen/E<n>/E<n>.ipynb`: salinan notebook baseline dengan mengubah `CONFIG["exp_name"] = "E<n>_..."` agar hasil tersimpan otomatis di `MyDrive/JointMatch_TubesDL/results/E<n>_.../`.
+* Ubah satu hal saja; bagian lain, termasuk daftar *seed* (`[0, 1, 2, 3, 4]`) dan pembagian data, tetap sama dengan baseline.
+* Salin file CSV (`summary_per_seed.csv`, `summary_avgrun.csv`, `training_statistics_seed*.csv`), `config_used.json`, dan grafik PNG ke `eksperimen/E<n>/hasil/` (file bobot model `.pt` tidak di-*commit*).
+* Bandingkan kinerja terhadap **baseline**, bukan hanya terhadap angka paper.
+* Hasil yang tidak naik tetap dilaporkan secara jujur, beserta dugaan penyebabnya.
+
+### Daftar Eksperimen
+
+| ID | Kategori | Yang Dilakukan Baseline | Perubahan Kami | Alasan / Hipotesis | PIC | Hasil |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| E1 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E2 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E3 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E4 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E5 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+
+**Catatan untuk pengisi:**
+* **Yang Dilakukan Baseline:** tulis pengaturan baseline yang akan diubah (misalnya *"bobot disagreement tetap $\delta = 0,9$"*).
+* **Perubahan Kami:** tulis tepatnya apa yang diganti dan nilai parameternya.
+* **Alasan / Hipotesis:** tulis masalah di baseline yang ingin diperbaiki dan metrik yang diharapkan naik.
+* **Hasil:** isi Accuracy & Macro-F1 (rata-rata ± std), lalu selisihnya terhadap baseline.
+* Rincian (konfigurasi, tabel, kurva, analisis, keterbatasan) ditulis di `eksperimen/E<n>/README.md`.
+
+---
+
+## Hasil
+
+Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed* (`[0, 1, 2, 3, 4]`) kecuali disebutkan lain.
+
+| Model | Accuracy (Mean ± Std) | Macro-F1 (Mean ± Std) | Status vs Paper |
+| :--- | :---: | :---: | :--- |
+| Paper (Tabel 3 — JointMatch) | 87,68% ± 0,5 | 87,64% ± 0,5 | target |
+| Baseline (JointMatch) | (isi) | (isi) | (isi) |
+| E1 — (isi) | (isi) | (isi) | (isi) |
+| E2 — (isi) | (isi) | (isi) | (isi) |
+| E3 — (isi) | (isi) | (isi) | (isi) |
+| E4 — (isi) | (isi) | (isi) | (isi) |
+| E5 — (isi) | (isi) | (isi) | (isi) |

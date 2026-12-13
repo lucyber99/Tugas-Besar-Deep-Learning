@@ -1,0 +1,18 @@
+# Folder rahasia / file referensi internal (tidak di-push ke GitHub)
+foder rahasia/
+
+# Jupyter & Python cache
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+
+# Checkpoint bobot model berukuran besar (tidak di-commit ke Git)
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# File sementara OS / Office
+~$*
+.DS_Store
+Thumbs.db

@@ -1,16 +1,40 @@
 # Folder rahasia / file referensi internal (tidak di-push ke GitHub)
-foder rahasia/
+folder rahasia/
 
 # Jupyter & Python cache
 .ipynb_checkpoints/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environment lokal (dibuat ulang lewat requirements.txt)
+.venv/
+venv/
+env/
+
+# Folder internal Command Code / editor
+.commandcode/
+
+# Log & artefak tracking eksperimen lokal (W&B)
+wandb/
+*.wandb
+
+# Output notebook saat dijalankan lokal (Cell 3: PROJECT_ROOT = "./JointMatch_TubesDL")
+JointMatch_TubesDL/
+data_cache/
+.cache/
 
 # Checkpoint bobot model berukuran besar (tidak di-commit ke Git)
 *.pt
 *.pth
 *.ckpt
 *.bin
+*.safetensors
+
+# File konfigurasi berisi kredensial
+.env
+.env.*
 
 # File sementara OS / Office
 ~$*

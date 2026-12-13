@@ -15,10 +15,45 @@ Cara membaca:
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-13 | Eksperimen E1 | Tambah rancangan & implementasi *Warm-up Bobot Unsupervised Loss* (`min(1.0, optimizer_steps / 100)`) pada `eksperimen/E1/E1.ipynb` (`Cell 3`, `Cell 13`) dan `eksperimen/E1/README.md` |
+| 2026-12-13 | Eksperimen E2 (`E2a`) | Tambah `eksperimen/E2/E2a.ipynb` (*Confidence-Guided Soft Weighting*), hapus salinan lama `E2.ipynb`, update hasil & analisis di `eksperimen/E2/README.md` dan `README.md` |
+| 2026-12-13 | Baseline hasil & `.gitignore` | Tambah 12 artefak hasil baseline ke `baseline/hasil/`; pertahankan pengecualian `foder rahasia/` & `folder rahasia/` di `.gitignore` |
 | 2026-12-13 | Struktur repositori | Menyesuaikan struktur folder: tambah `docs/`, `baseline/hasil/`, `eksperimen/E1`–`E5`; hapus `src/` dan scaffolding Python package |
 | 2026-12-13 | Dokumentasi & environment | Tambah `LOG.md`, `HOW_TO_RUN_NOTEBOOK.md`, dan `requirements.txt` |
 | 2026-12-13 | `.gitignore` | Abaikan `.venv/`, `wandb/`, output lokal notebook, `.commandcode/`, `.env*`; perbaiki typo `folder rahasia/` |
 | — | Baseline notebook | Konsolidasi 8 file kode resmi penulis menjadi satu notebook mandiri (10 bagian, 15 cell) dengan penyesuaian teknis (lihat Bagian 2) |
+
+---
+
+## 7. Eksperimen E1 (Warm-up Bobot Unsupervised Loss) — 2026-12-13
+
+**File:** `eksperimen/E1/E1.ipynb` (`Cell 3`, `Cell 13`), `eksperimen/E1/README.md`  
+**Jenis:** modifikasi eksperimen (`E1_unsupervised_loss_warmup`)
+
+| Sebelum (Baseline) | Sesudah (`E1`) | Alasan |
+| :--- | :--- | :--- |
+| Bobot *unsupervised loss* tetap `weight_u_loss = 1,0` sejak awal training (`Cell 3`, `Cell 13`) | Bobot *unsupervised loss* naik linear dari `0,0` ke `1,0` selama `100` *optimizer update* per model (`min(1.0, optimizer_steps / 100)`), lalu tetap `1,0`; CSV training mencatat `optimizer_steps` dan bobot *warm-up* pada titik validasi | Mengurangi pengaruh *pseudo-label* yang keliru pada fase awal pelatihan agar Macro-F1 meningkat |
+
+**Dampak:** Training E1 belum dijalankan (menunggu hasil evaluasi 5 seed vs baseline).
+
+---
+
+## 6. Eksperimen E2a (Confidence-Guided Soft Weighting) & Artefak Baseline — 2026-12-13
+
+**File:** `eksperimen/E2/E2a.ipynb` (`Cell 3`, `Cell 11`, `Cell 12–15`), `eksperimen/E2/README.md`, `README.md`, `baseline/hasil/*`, `.gitignore`  
+**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)  
+**Jenis:** modifikasi eksperimen (`E2a`) & pelengkapan artefak baseline
+
+| Sebelum (Baseline) | Sesudah (`E2a`) | Alasan |
+| :--- | :--- | :--- |
+| Pembobotan biner *mask* `XOR = 0,9` dan `AND = 0,1` (`Cell 11`) | Bobot kontinu $w_{\text{base}}(f, g)$ berbasis *confidence* aktual ($\max p$) kedua jaringan: *True Agreement* (`0,15–0,30`) dan *True Disagreement* (`0,30–0,90`) | Memanfaatkan sampel *agreement* yang bersih sekaligus meredam sampel *XOR* ber-*confidence* rendah yang memicu *drop* Seed 1 & kelas *Business* |
+| Evaluasi hanya melaporkan rata-rata 5 seed (`Cell 12–15`) | Menambahkan pencatatan akurasi *pseudo-label* `AND` vs `XOR`, selisih berpasangan (*paired diff*) per seed, akurasi kelas *Business*, dan *Ensemble 5 Seed* | Analisis mekanisme internal *pseudo-label* dan evaluasi komprehensif untuk laporan |
+| `eksperimen/E2/E2.ipynb` (salinan mentah baseline) | Dihapus & digantikan `eksperimen/E2/E2a.ipynb` | Memisahkan variasi `E2a` dan `E2b` secara rapi |
+| `baseline/hasil/` kosong | Diisi 12 artefak baseline (4 PNG, `config_used.json`, 7 CSV) + menambahkan `foder rahasia/` di `.gitignore` | Melengkapi bukti reproduksi baseline di repositori tanpa ikut meng-*commit* folder internal |
+
+**Dampak (`E2a`, 5 seed, GPU NVIDIA A100 — total 115,65 menit):**
+- **Rata-rata 5 Seed:** Accuracy **`87,98% ± 0,34%`** (`+1,05%` vs baseline `86,93% ± 1,08%`; `std −0,74%`), Macro-F1 **`87,95% ± 0,36%`** (`+1,05%`), akurasi kelas *Business* **`81,62%`** (`+2,66%`). Menang di **5 dari 5 seed** dan melampaui angka paper Tabel 3 (`87,68% ± 0,50%`).
+- **Ensemble 5 Seed:** Accuracy **`89,16%`** (`+2,23%` vs baseline), Macro-F1 **`89,13%`** (`+2,22%`), *Business* **`83,05%`** (`+4,09%`).
 
 ---
 

@@ -1,0 +1,21 @@
+# Dependensi notebook JointMatch (baseline + eksperimen E1-E5).
+#
+# PyTorch TIDAK dipasang dari file ini. Pasang wheel CUDA terlebih dahulu agar GPU terdeteksi:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Sesuaikan cu128/cu126/cu124/cu121 dengan driver GPU (lihat HOW_TO_RUN_NOTEBOOK.md).
+
+transformers>=4.36,<5
+nlpaug>=1.1.11
+nltk>=3.8.1
+
+numpy>=1.24,<3
+pandas>=2.0,<3
+scikit-learn>=1.3
+
+matplotlib>=3.7
+seaborn>=0.12
+tqdm>=4.66
+
+# Kernel Jupyter untuk menjalankan notebook secara lokal
+jupyterlab>=4.0
+ipykernel>=6.29

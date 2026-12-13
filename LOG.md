@@ -1,0 +1,200 @@
+# LOG — Catatan Perubahan Kode
+
+Dokumen ini mencatat seluruh perubahan kode yang dilakukan pada repositori Tugas Besar
+Deep Learning (reproduksi **JointMatch**, EMNLP 2023). Entri terbaru ditulis paling atas.
+
+Cara membaca:
+- Nomor **Cell** mengikuti komentar `# [CELL n]` di dalam notebook. Baseline memiliki **15 cell kode**
+  (total **26 cell** termasuk markdown).
+- Setiap perubahan wajib menyebut: tanggal, file/cell, apa yang diubah, dan alasannya.
+- Perubahan algoritma/eksperimen juga wajib dicatat di `eksperimen/E<n>/README.md` masing-masing.
+
+---
+
+## Ringkasan
+
+| Tanggal | Area | Ringkasan Perubahan |
+| :--- | :--- | :--- |
+| 2026-12-13 | Struktur repositori | Menyesuaikan struktur folder: tambah `docs/`, `baseline/hasil/`, `eksperimen/E1`–`E5`; hapus `src/` dan scaffolding Python package |
+| 2026-12-13 | Dokumentasi & environment | Tambah `LOG.md`, `HOW_TO_RUN_NOTEBOOK.md`, dan `requirements.txt` |
+| 2026-12-13 | `.gitignore` | Abaikan `.venv/`, `wandb/`, output lokal notebook, `.commandcode/`, `.env*`; perbaiki typo `folder rahasia/` |
+| — | Baseline notebook | Konsolidasi 8 file kode resmi penulis menjadi satu notebook mandiri (10 bagian, 15 cell) dengan penyesuaian teknis (lihat Bagian 2) |
+
+---
+
+## 1. Perubahan Struktur Repositori — 2026-12-13
+
+### 1.1 Ditambahkan
+
+| Path | Keterangan |
+| :--- | :--- |
+| `docs/` | Wadah bahan laporan dan presentasi (masih kosong) |
+| `baseline/hasil/` | Wadah salinan metrik, riwayat latih, dan gambar baseline (masih kosong, menunggu penyalinan hasil dari Google Drive) |
+| `eksperimen/E1/` … `eksperimen/E5/` | Satu folder per anggota: `README.md` (template rancangan/hasil/analisis), `E<n>.ipynb` (salinan baseline), dan `hasil/` |
+| `LOG.md` | Dokumen ini |
+| `HOW_TO_RUN_NOTEBOOK.md` | Panduan menjalankan notebook dengan CUDA |
+| `requirements.txt` | Daftar dependensi Python notebook (tanpa PyTorch; PyTorch CUDA dipasang terpisah agar sesuai driver GPU) |
+| `docs/.gitkeep`, `baseline/hasil/.gitkeep`, `eksperimen/E<n>/hasil/.gitkeep` | Menjaga folder kosong tetap ter-*track* Git |
+
+### 1.2 Dihapus
+
+| Path | Alasan |
+| :--- | :--- |
+| `src/` (`src/tugas_besar_deep_learning/__init__.py`) | Tidak dipakai. Seluruh kode berada di dalam notebook mandiri yang dijalankan di Colab/lokal, bukan sebagai Python package |
+| `pyproject.toml` | Scaffolding `uv` yang mendefinisikan package `src/` dan entry point `tugas_besar_deep_learning:main`; sudah tidak relevan. Dependensi dipindah ke `requirements.txt` |
+| `.python-version` | Ikut scaffolding `uv`; versi interpreter sekarang didokumentasikan di `HOW_TO_RUN_NOTEBOOK.md` |
+
+### 1.3 Tidak disentuh
+
+- `baseline/JointMatch_Baseline_AGNews.ipynb` — kode dan output eksekusi tidak diubah.
+- `README.md`, `PAPER_TO_CODE.md`, `baseline/README.md`, `.gitignore`, `paper/`.
+- `.venv/` — lingkungan lokal dibiarkan apa adanya (Python 3.12, `torch 2.11.0+cu128`, `wandb 0.31.3`, JupyterLab).
+- `wandb/` — folder *run* lokal dibiarkan apa adanya dan tidak dipakai oleh notebook.
+
+> Catatan: `eksperimen/E1`–`E5` saat ini berisi **salinan identik** baseline. Masing-masing anggota
+> mengubah satu area saja di notebook miliknya (lihat Bagian 3).
+
+### 1.4 Pembaruan `.gitignore` — 2026-12-13
+
+| Pola | Alasan |
+| :--- | :--- |
+| `.venv/`, `venv/`, `env/` | Virtualenv lokal tidak di-*commit*; dibuat ulang via `requirements.txt` |
+| `wandb/`, `*.wandb` | Log *run* Weights & Biases bersifat lokal dan tidak dipakai notebook |
+| `JointMatch_TubesDL/`, `data_cache/`, `.cache/` | Output notebook saat dijalankan lokal (`PROJECT_ROOT = "./JointMatch_TubesDL"`), termasuk cache dataset & model |
+| `.commandcode/` | Folder internal perkakas Command Code |
+| `.pytest_cache/`, `.ruff_cache/` | Cache perkakas pengujian/linting |
+| `*.safetensors` | Bobot model berukuran besar, setara `*.pt`/`*.bin` |
+| `.env`, `.env.*` | File konfigurasi berpotensi memuat kredensial (mis. `HF_TOKEN`) |
+| `folder rahasia/` | Memperbaiki typo dari `foder rahasia/` agar aturan benar-benar berlaku |
+
+Semua file hasil yang memang di-*commit* (`baseline/hasil/`, `eksperimen/E<n>/hasil/` berisi CSV, JSON, PNG)
+tidak terkena aturan di atas.
+
+---
+
+## 2. Perubahan Baseline Notebook vs Kode Resmi Penulis
+
+Notebook `baseline/JointMatch_Baseline_AGNews.ipynb` mereplikasi perilaku kode resmi
+[`HenryPengZou/JointMatch`](https://github.com/HenryPengZou/JointMatch). Perubahan yang dilakukan
+hanya seputar **pengemasan ulang dan kompatibilitas lingkungan**; rumus, hyperparameter, dan protokol
+tidak diubah.
+
+### 2.1 Konsolidasi file kode resmi → cell notebook
+
+| File resmi | Isi yang direplikasi | Cell notebook |
+| :--- | :--- | :---: |
+| — (setup) | Instalasi dependensi | Cell 1 |
+| — (import) | Seluruh `import`, unduh resource NLTK, set opsi pandas | Cell 2 |
+| `panel_main.py` (argumen) | `CONFIG` terpusat, deteksi GPU, mount Drive | Cell 3 |
+| `utils/dataloader.py` (load CSV) | Unduh & muat `train/dev/test.csv` resmi | Cell 4 |
+| `utils/dataloader.py` `train_split` (L72–100) | Validasi teks + pemisahan labeled/unlabeled | Cell 5 |
+| `utils/dataloader.py` (L57, L65) | Kolom augmentasi + inisialisasi `SynonymAug(aug_p=0.05)` | Cell 6 |
+| `utils/dataloader.py` (`SEMIDataset`, `SEMINoAugDataset`, `MyCollator`) | Dataset & collator | Cell 7 |
+| `utils/dataloader.py` `get_dataloader` (L102–149) | `get_tokenizer`, `build_dataloaders` | Cell 8 |
+| `utils/ema.py` + `models/netgroup.py` | `EMA`, `NetGroup` (`AdamW(lr, eps=1e-8)`, 2 jaringan) | Cell 9 |
+| `criterions/criterions.py` | `ce_loss`, `consistency_loss` | Cell 10 |
+| `main.py` (L330–370) | 3 komponen inti JointMatch dipisah menjadi fungsi | Cell 11 |
+| `main.py` `evaluation()` (L141–186) | `evaluate_model` (ensemble softmax) | Cell 12 |
+| `main.py` `oneRun()` (L26–487) | `set_author_seed`, `train_one_run` | Cell 13 |
+| `main.py` `multiRun()` (L493–565) | Loop 5 seed, Mean ± Std, status ambang paper | Cell 14 |
+| — (visualisasi) | 4 grafik: kurva belajar, pseudo-label, per kelas, confusion matrix | Cell 15 |
+
+### 2.2 Penyesuaian teknis per cell
+
+| Cell | Perubahan | Alasan |
+| :---: | :--- | :--- |
+| 1 | `!pip install -q transformers nlpaug nltk scikit-learn seaborn matplotlib tqdm` | Menyiapkan dependensi di Colab |
+| 2 | Seluruh `import` dikumpulkan di satu cell | Mempermudah audit dan menghindari import tersebar |
+| 2 | `pd.set_option("display.precision", 4)` | Kompatibel dengan `pandas >= 2.0` |
+| 2 | Menghapus import `tweet-preprocessor` | Tidak terpakai dan menambah beban instalasi |
+| 2 | Unduh resource NLTK `wordnet`, `omw-1.4`, `averaged_perceptron_tagger`, `averaged_perceptron_tagger_eng` | Dibutuhkan `nlpaug.SynonymAug` |
+| 2 | `try: from google.colab import drive except ImportError: drive = None` | Notebook bisa dijalankan lokal (tanpa Colab) |
+| 3 | `CONFIG` terpusat + `PROJECT_ROOT` kondisional (`USE_GOOGLE_DRIVE and drive is not None`) | Satu sumber konfigurasi; otomatis jatuh ke `./JointMatch_TubesDL` saat lokal |
+| 3 | `device = torch.device("cuda" if ...)` + peringatan bila GPU tidak ada | Menegaskan prasyarat GPU |
+| 4 | Unduh CSV ke cache (`DATA_CACHE_DIR`) bila belum ada | Hemat unduhan (~24 MB) dan konsisten antar seed |
+| 5 | `train_split(..., unlabeled_per_class=None)` | Fleksibel; default perilaku sama dengan kode resmi |
+| 6 | `online_syn_augmenter` dibuat **sekali** di level modul | Kode resmi membuat augmenter berulang; versi ini lebih ringan di CPU |
+| 7 | `MyCollator` mendeteksi `len(batch[0]) == 4` (`has_aug`) | Satu collator menangani dataset train (augmentasi) sekaligus dev/test (tanpa augmentasi) |
+| 7 | Label dikonversi `torch.LongTensor(labels) - 1` | CSV penulis memakai label 1..4; model memakai 0..3 (sama seperti `dataloader.py` L54) |
+| 8 | `build_dataloaders(...)` mengembalikan 4 loader; eval `batch_size = 2 * bs` | Memisahkan konstruksi loader dari loop latih; mempercepat evaluasi |
+| 9 | `NetGroup.forward(tokenized_batch, labels=None)` menerima dict tokenisasi | Menghindari pengulangan `.to(device)` di loop latih |
+| 9 | `update()` memakai `retain_graph=(idx < num_nets - 1)` | Backward dua loss pada graf yang sama (dua jaringan berbeda parameter) |
+| 9 | `save_best`/`load_best` menyimpan state dict per jaringan (`.pt` per net) | Menyimpan model terbaik tiap seed |
+| 9 | `EMA` hanya aktif bila `ema_mode=True` (default `False` untuk AG News) | Sesuai konfigurasi resmi AG News |
+| 10 | `ce_loss` menangani target indeks maupun one-hot | Diperlukan pseudo-label one-hot dan label integer |
+| 11 | 3 komponen (`compute_adaptive_threshold`, `select_peer_pseudo_label`, `compute_disagreement_weights`) dipisah | Kode resmi menaruhnya inline di `main.py`; dipisah agar mudah dimodifikasi eksperimen |
+| 11 | `weight_disagreement` bertipe **boolean** (`if not weight_disagreement`) | Kode resmi membandingkan string `'True'`; notebook menghindari jebakan tipe |
+| 12 | Evaluasi mengembalikan `acc_classwise` dan (opsional) `confmat` | Untuk analisis per kelas dan confusion matrix |
+| 13 | Statistik validasi mencatat `psl_ratio`, `acc_psl`, `cw_psl_c*`, `cw_avg_prob`, `local_threshold` | Mereproduksi analisis Gambar 1b & 3 paper |
+| 13 | `gc.collect()` + `torch.cuda.empty_cache()` di akhir tiap seed | Menghindari OOM antar seed |
+| 14 | Menyimpan `summary_per_seed.csv`, `summary_avgrun.csv`, `config_used.json`; hitung capaian `%` dan status ambang | Otomatisasi pelaporan dibanding kode resmi |
+| 15 | Menyimpan 4 PNG ke `OUTPUT_DIR` | Bukti visual untuk laporan |
+
+### 2.3 Perbedaan perilaku yang disengaja (paper vs notebook/kode resmi)
+
+Tercatat juga di `PAPER_TO_CODE.md` Bagian 7 dan `baseline/README.md` Bagian 4B:
+
+1. **`disagree_mask`** memakai `torch.logical_xor` pada *confidence mask* (kode resmi), bukan perbandingan
+   label prediksi seperti Persamaan (4) paper.
+2. **Urutan update**: `1×` update supervised lalu `ul_ratio = 10×` update unsupervised (kode resmi),
+   bukan satu pembaruan gabungan seperti Algoritma 1.
+3. **`cw_avg_prob`** (status belajar kelas) dipakai bersama kedua jaringan.
+4. **Augmentasi berlapis**: selain `synonym_aug` dan `back_translation` dari CSV, `MyCollator` menambah
+   synonym replacement 5% secara *on-the-fly*.
+
+### 2.4 Yang **tidak** diubah
+
+- Rumus `ce_loss`, `consistency_loss`, adaptive threshold, cross-labeling, dan disagreement weighting.
+- Hyperparameter Tabel 10 paper: `lr=1e-5`, `batch_size=8`, `ul_ratio=10`, `psl_threshold_h=0.98`,
+  `ema_momentum=0.9`, `disagree_weight=0.9`, `max_length=255`, `n_labeled_per_class=10`.
+- Protokol: `val_interval=25`, `early_stop_tolerance=10`, seed `[0,1,2,3,4]`, metrik Accuracy & Macro-F1,
+  std populasi (`ddof=0`).
+- Sumber data dan augmentasi resmi penulis (CSV diunduh apa adanya dari repositori penulis).
+
+---
+
+## 3. Perubahan untuk Eksperimen E1–E5
+
+Setiap folder `eksperimen/E<n>/` berisi salinan baseline. Aturan perubahan:
+
+1. Ubah **satu hal saja** per eksperimen. Area yang disediakan sudah ditandai `# [AREA MODIFIKASI]` di:
+   - `Cell 3` — `CONFIG["exp_name"]` (wajib diubah, mis. `"E1_ganti_threshold"`) dan hyperparameter.
+   - `Cell 6` — jenis augmentasi.
+   - `Cell 9` — arsitektur/optimizer.
+   - `Cell 10` — fungsi loss.
+   - `Cell 11` — tiga komponen inti JointMatch.
+2. Jangan mengubah `CONFIG["seeds"]`, `n_labeled_per_class`, atau fungsi `train_split` agar perbandingan
+   dengan baseline tetap *apple-to-apple*.
+3. Catat perubahan di `eksperimen/E<n>/README.md` (tabel Bagian 1) **dan** tambahkan entri di dokumen ini.
+
+---
+
+## 4. Catatan Lingkungan dan Artefak
+
+| Item | Status |
+| :--- | :--- |
+| `.venv/` | Tidak diubah. Python 3.12, `torch 2.11.0+cu128`, `wandb 0.31.3`, JupyterLab. Belum memuat `transformers`, `nlpaug`, `nltk`, `pandas`, `scikit-learn`, `matplotlib`, `seaborn` — jalankan `pip install -r requirements.txt` sebelum eksekusi lokal |
+| `wandb/` | Tidak diubah dan tidak dipakai notebook (tidak ada pemanggilan `wandb` di kode) |
+| `data_cache/` | Dibuat otomatis oleh notebook saat pertama kali dijalankan (tidak di-*commit*) |
+| Checkpoint `.pt` | Disimpan di `OUTPUT_DIR/checkpoints/`; dikecualikan `.gitignore` |
+| Notebook baseline | Pernah dieksekusi di Colab GPU **NVIDIA L4** dengan PyTorch `2.14.1+cu130`; hasil tercatat di `baseline/README.md` Bagian 6 |
+| `eksperimen/E<n>/hasil/` | Hanya menerima CSV, JSON, dan PNG. File bobot `.pt` tidak di-*commit* |
+
+---
+
+## 5. Format Entri Berikutnya
+
+Tambahkan entri baru di **atas** tabel Ringkasan dan bagian bernomor baru:
+
+```markdown
+## <n>. <Judul Perubahan> — YYYY-MM-DD
+
+**File:** `eksperimen/E2/E2.ipynb` (Cell 11)
+**Jenis:** modifikasi eksperimen / perbaikan bug / penyesuaian environment
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `psl_threshold_h = 0.98` | `psl_threshold_h = 0.95` | Menguji apakah threshold lebih rendah menaikkan kualitas pseudo-label |
+
+**Dampak:** hasil 5 seed, Accuracy & Macro-F1 vs baseline.
+```

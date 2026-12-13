@@ -1,5 +1,6 @@
 # Folder rahasia / file referensi internal (tidak di-push ke GitHub)
 folder rahasia/
+foder rahasia/
 
 # Jupyter & Python cache
 .ipynb_checkpoints/
@@ -40,3 +41,18 @@ data_cache/
 ~$*
 .DS_Store
 Thumbs.db
+
+# File sementara kompilasi LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm

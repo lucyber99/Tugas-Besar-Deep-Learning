@@ -1,0 +1,197 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% Menyamakan label Keywords dengan IEEE-Paper-Template-Stima-2026.doc
+\renewcommand\IEEEkeywordsname{Keywords}
+
+% ============================================================================
+% HEADER / FOOTER (Sesuai template IEEE-Paper-Template-Stima-2026.doc)
+% ============================================================================
+\newcommand{\coursefooter}{Makalah IF25-40401 Pembelajaran Mendalam, Semester I Tahun 2026/2027}
+
+\fancypagestyle{ieeetemplate}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+    \fancyfoot[L]{\footnotesize \coursefooter}
+}
+\pagestyle{ieeetemplate}
+
+% ============================================================================
+% DOCUMENT
+% ============================================================================
+\begin{document}
+
+% --- JUDUL & SUBJUDUL ---
+\title{Replikasi JointMatch: Klasifikasi Teks Semi-Supervised pada AG News\\
+{\footnotesize \textsuperscript{*}Laporan Tugas Besar Pembelajaran Mendalam (IF25-40401)}
+}
+
+% --- PENULIS & AFILIASI (Sesuai README.md & Institut Teknologi Sumatera) ---
+\author{
+    \IEEEauthorblockN{
+        Anggota 1 - NIM\textsuperscript{1},
+        Muhammad Rafiq Ridho - 123140197\textsuperscript{2},
+        Anggota 3 - NIM\textsuperscript{3},\\
+        Anggota 4 - NIM\textsuperscript{4},
+        Anggota 5 - NIM\textsuperscript{5}
+    }
+    \IEEEauthorblockA{
+        \textit{Program Studi Teknik Informatika}\\
+        \textit{Fakultas Teknologi Industri}\\
+        Institut Teknologi Sumatera\\
+        Jalan Terusan Ryacudu, Way Huwi, Jati Agung, Lampung Selatan 35365\\
+        E-mail: \href{mailto:muhammad.123140197@student.itera.ac.id}{muhammad.123140197@student.itera.ac.id}
+    }
+}
+
+\maketitle
+\thispagestyle{ieeetemplate}
+
+% ============================================================================
+% ABSTRACT & KEYWORDS
+% ============================================================================
+\begin{abstract}
+Ringkasan singkat tujuan metode hasil penelitian.
+\end{abstract}
+
+\begin{IEEEkeywords}
+JointMatch; semi-supervised; klasifikasi teks; AG News; BERT
+\end{IEEEkeywords}
+
+% ============================================================================
+% I. INTRODUCTION
+% ============================================================================
+\section{Introduction}
+Pengantar masalah klasifikasi teks semi-supervised modern.
+
+\subsection{Latar Belakang}
+Keterbatasan data berlabel mendorong pembelajaran semi-supervised.
+
+\subsection{Rumusan Masalah dan Tujuan}
+Mereproduksi baseline JointMatch lalu meningkatkan kinerjanya.
+
+% ============================================================================
+% II. RELATED WORK
+% ============================================================================
+\section{Related Work}
+Tinjauan pustaka metode klasifikasi teks terkait.
+
+\subsection{Semi-Supervised Text Classification}
+Pemanfaatan data tak berlabel melalui pseudo-labeling.
+
+\subsection{Metode JointMatch}
+Dua jaringan BERT berkolaborasi lewat cross-labeling~\cite{zou2023jointmatch}.
+
+% ============================================================================
+% III. METHODOLOGY
+% ============================================================================
+\section{Methodology}
+Penjelasan alur data model dan eksperimen.
+
+\subsection{Dataset dan Pra-pemrosesan}
+Dataset AG News menggunakan augmentasi teks~\cite{zhang2015agnews}.
+
+\subsection{Arsitektur dan Reproduksi Baseline}
+Dua model BERT dilatih lima seed.
+
+\subsection{Rancangan Eksperimen Modifikasi}
+Modifikasi pembobotan loss berbasis confidence temporal.
+
+% ============================================================================
+% IV. EXPERIMENTS AND RESULTS
+% ============================================================================
+\section{Experiments and Results}
+Penyajian protokol evaluasi dan hasil pengujian.
+
+\subsection{Protokol Evaluasi}
+Evaluasi menggunakan metrik akurasi dan Macro-F1.
+
+\subsection{Hasil Baseline dan Eksperimen}
+Perbandingan skor baseline terhadap eksperimen modifikasi.
+
+\begin{table}[htbp]
+    \caption{Contoh Format Tabel Hasil Eksperimen}
+    \label{tab:hasil}
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} \\
+        \midrule
+        Paper JointMatch~\cite{zou2023jointmatch} & 87.68 $\pm$ 0.50 & 87.64 $\pm$ 0.50 \\
+        Baseline Reproduksi & 86.93 $\pm$ 1.08 & 86.91 $\pm$ 1.07 \\
+        Eksperimen Modifikasi & 87.98 $\pm$ 0.34 & 87.95 $\pm$ 0.36 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{\parbox{0.85\columnwidth}{\centering\vspace{1.2cm}\textit{[Placeholder Gambar / Grafik Eksperimen]}\vspace{1.2cm}}}
+    \caption{Contoh format keterangan gambar pada template.}
+    \label{fig:contoh}
+\end{figure}
+
+\subsection{Analisis dan Pembahasan}
+Analisis peningkatan performa serta penurunan variansi.
+
+% ============================================================================
+% V. CONCLUSION
+% ============================================================================
+\section{Conclusion}
+Ringkasan temuan utama dan saran lanjutan.
+
+% ============================================================================
+% KOMPONEN TAMBAHAN (Heading 5 - Tanpa Nomor)
+% ============================================================================
+\section*{Video Link at YouTube}
+Tautan video presentasi kelompok di YouTube.
+
+\section*{Acknowledgment}
+Ucapan terima kasih kepada dosen pembimbing.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ============================================================================
+% PERNYATAAN (Sesuai template IEEE-Paper-Template-Stima-2026.doc)
+% ============================================================================
+\vspace{1.5em}
+\begin{center}
+    \textbf{PERNYATAAN}
+\end{center}
+
+\noindent Dengan ini kami menyatakan bahwa makalah yang kami tulis ini adalah tulisan kami sendiri, bukan saduran, atau terjemahan dari makalah orang lain, dan bukan plagiasi.
+
+\vspace{1em}
+\noindent Lampung Selatan, 14 Desember 2026
+
+\vspace{3em}
+\noindent (Ttd)\\
+\noindent Muhammad Rafiq Ridho (123140197) dan Anggota Kelompok
+
+\end{document}

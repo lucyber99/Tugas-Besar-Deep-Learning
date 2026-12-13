@@ -15,6 +15,7 @@ Cara membaca:
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-13 | Laporan LaTeX & `.gitignore` | Tambah template laporan IEEE LaTeX (`docs/laporan/main.tex`, `references.bib`, `main.pdf`, `figures/.gitkeep`) sesuai `IEEE-Paper-Template-Stima-2026` dengan afiliasi ITERA & BibTeX; abaikan file build LaTeX di `.gitignore` |
 | 2026-12-13 | Eksperimen E1 | Tambah rancangan & implementasi *Warm-up Bobot Unsupervised Loss* (`min(1.0, optimizer_steps / 100)`) pada `eksperimen/E1/E1.ipynb` (`Cell 3`, `Cell 13`) dan `eksperimen/E1/README.md` |
 | 2026-12-13 | Eksperimen E2 (`E2a`) | Tambah `eksperimen/E2/E2a.ipynb` (*Confidence-Guided Soft Weighting*), hapus salinan lama `E2.ipynb`, update hasil & analisis di `eksperimen/E2/README.md` dan `README.md` |
 | 2026-12-13 | Baseline hasil & `.gitignore` | Tambah 12 artefak hasil baseline ke `baseline/hasil/`; pertahankan pengecualian `foder rahasia/` & `folder rahasia/` di `.gitignore` |
@@ -22,6 +23,20 @@ Cara membaca:
 | 2026-12-13 | Dokumentasi & environment | Tambah `LOG.md`, `HOW_TO_RUN_NOTEBOOK.md`, dan `requirements.txt` |
 | 2026-12-13 | `.gitignore` | Abaikan `.venv/`, `wandb/`, output lokal notebook, `.commandcode/`, `.env*`; perbaiki typo `folder rahasia/` |
 | — | Baseline notebook | Konsolidasi 8 file kode resmi penulis menjadi satu notebook mandiri (10 bagian, 15 cell) dengan penyesuaian teknis (lihat Bagian 2) |
+
+---
+
+## 8. Template Laporan IEEE LaTeX & `.gitignore` — 2026-12-13
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `docs/laporan/figures/.gitkeep`, `.gitignore`  
+**Jenis:** dokumentasi & template laporan
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| Folder `docs/` masih kosong (`.gitkeep`) | Menambahkan template laporan IEEE 2-kolom A4 (`IEEEtran`) di `docs/laporan/` sesuai `IEEE-Paper-Template-Stima-2026` dengan afiliasi Institut Teknologi Sumatera, daftar penulis dari `README.md`, ringkasan 6 kata per bab/subbab, referensi BibTeX (`references.bib`), blok `PERNYATAAN`, dan hasil compile `main.pdf` | Menyiapkan kerangka laporan resmi yang konsisten dengan format IEEE tugas besar sebelum pengisian konten penuh |
+| File sementara kompilasi LaTeX belum diabaikan Git | Menambahkan pola `*.aux`, `*.bbl`, `*.blg`, `*.log`, `*.out`, `*.toc`, `*.lof`, `*.lot`, `*.fls`, `*.fdb_latexmk`, `*.synctex.gz`, `*.nav`, `*.snm` ke `.gitignore` | Menjaga repositori tetap bersih dari file build sementara saat compile lokal dengan MiKTeX |
+
+**Dampak:** Template berhasil di-compile dengan MiKTeX (`pdflatex` + `bibtex`) menjadi `docs/laporan/main.pdf` (2 halaman, 0 error).
 
 ---
 

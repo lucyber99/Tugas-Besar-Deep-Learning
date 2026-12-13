@@ -11,7 +11,7 @@ Repositori ini berisi reimplementasi dan reproduksi metode **JointMatch** untuk 
 | No | Nama | NIM | Bagian | Eksperimen |
 | :---: | :--- | :--- | :---: | :--- |
 | 1 | (isi) | (isi) | E1 | (isi keterangan eksperimen yang dilakukan) |
-| 2 | (isi) | (isi) | E2 | (isi keterangan eksperimen yang dilakukan) |
+| 2 | Muhammad Rafiq Ridho | 123140197 | E2 | Bobot kontinu per-sampel berbasis confidence dan konsistensi temporal |
 | 3 | (isi) | (isi) | E3 | (isi keterangan eksperimen yang dilakukan) |
 | 4 | (isi) | (isi) | E4 | (isi keterangan eksperimen yang dilakukan) |
 | 5 | (isi) | (isi) | E5 | (isi keterangan eksperimen yang dilakukan) |

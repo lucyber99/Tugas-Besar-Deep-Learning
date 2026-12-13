@@ -2,17 +2,19 @@
 
 Tugas Besar Pembelajaran Mendalam (IF25-40401), Teknik Informatika, Institut Teknologi Sumatera.
 
+Repositori ini berisi reimplementasi dan reproduksi metode **JointMatch** untuk tugas *Semi-Supervised Text Classification* (SSTC) pada dataset **AG News** (4 kelas topik berita dengan hanya 10 data berlabel per kelas). Sebagai **baseline**, kami mereproduksi model utama **JointMatch** berbasis dua jaringan `bert-base-uncased` yang saling melatih melalui tiga mekanisme inti—*Adaptive Local Thresholding*, *Cross-Labeling*, dan *Weighted Disagreement & Agreement Update*—mengikuti protokol pengujian 5 *seed* pada paper dan kode resmi penulis, sebelum dilakukan eksperimen modifikasi lanjutan untuk menguji potensi peningkatan kinerja terhadap baseline.
+
 ---
 
 ## Daftar Anggota Kelompok
 
-| No | Nama | NIM | Bagian |
-| :---: | :--- | :--- | :---: |
-| 1 | (isi) | (isi) | E1 |
-| 2 | (isi) | (isi) | E2 |
-| 3 | (isi) | (isi) | E3 |
-| 4 | (isi) | (isi) | E4 |
-| 5 | (isi) | (isi) | E5 |
+| No | Nama | NIM | Bagian | Eksperimen |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | (isi) | (isi) | E1 | (isi keterangan eksperimen yang dilakukan) |
+| 2 | (isi) | (isi) | E2 | (isi keterangan eksperimen yang dilakukan) |
+| 3 | (isi) | (isi) | E3 | (isi keterangan eksperimen yang dilakukan) |
+| 4 | (isi) | (isi) | E4 | (isi keterangan eksperimen yang dilakukan) |
+| 5 | (isi) | (isi) | E5 | (isi keterangan eksperimen yang dilakukan) |
 
 ---
 
@@ -117,7 +119,7 @@ Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed
 | Model | Accuracy (Mean ± Std) | Macro-F1 (Mean ± Std) | Status vs Paper |
 | :--- | :---: | :---: | :--- |
 | Paper (Tabel 3 — JointMatch) | 87,68% ± 0,5 | 87,64% ± 0,5 | target |
-| Baseline (JointMatch) | (isi) | (isi) | (isi) |
+| Baseline (JointMatch, 5 seed) | 86,93% ± 1,08% | 86,91% ± 1,07% | Tercapai (accuracy 99,14%, Macro-F1 99,16%) |
 | E1 — (isi) | (isi) | (isi) | (isi) |
 | E2 — (isi) | (isi) | (isi) | (isi) |
 | E3 — (isi) | (isi) | (isi) | (isi) |

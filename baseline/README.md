@@ -104,3 +104,34 @@ Agar hasil evaluasi sebanding dengan angka yang dilaporkan penulis, notebook bas
 1. Buka [`JointMatch_Baseline_AGNews.ipynb`](./JointMatch_Baseline_AGNews.ipynb) di Google Colab dengan Runtime **GPU** (L4 / A100 / T4).
 2. Jalankan berurutan dari **`Cell 1` hingga `Cell 15`**.
 3. Hasil evaluasi, *checkpoint* terbaik tiap *seed*, tabel CSV, dan grafik akan tersimpan otomatis di `MyDrive/JointMatch_TubesDL/results/baseline_jointmatch_agnews/`.
+
+---
+
+## 6. Hasil Reproduksi Baseline
+
+Eksekusi penuh 5 *seed* (`[0, 1, 2, 3, 4]`) pada Google Colab Pro (**GPU NVIDIA L4**, PyTorch `2.14.1+cu130`) selesai dalam total waktu **~184,7 menit (~3 jam 5 menit)**.
+
+### A. Perbandingan Ringkas vs Paper (Tabel 3 — Test Set 7.600 Sampel)
+
+| Metrik | Paper (Tabel 3) | Hasil Baseline (5 Seed) | Selisih | Capaian | Status Ambang (`≥ 95%`) |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Test Accuracy** | 87,68% ± 0,50% | **86,93% ± 1,08%** | −0,75% | **99,14%** | **TERCAPAI** |
+| **Test Macro-F1** | 87,64% ± 0,50% | **86,91% ± 1,07%** | −0,73% | **99,16%** | **TERCAPAI** |
+
+### B. Rincian Hasil per Seed
+
+| Seed | Best Step | Best Val Acc | Test Accuracy | Test Macro-F1 | Durasi (menit) | Akurasi per Kelas (`World / Sports / Business / Sci-Tech`) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 | 675 | 87,19% | 86,95% | 86,97% | 61,45 | `85,3% / 97,3% / 80,8% / 84,3%` |
+| 1 | 150 | 85,04% | 84,86% | 84,86% | 27,06 | `86,9% / 96,1% / 74,4% / 82,1%` |
+| **2** | **200** | **87,51%** | **87,88%** | **87,84%** | **30,57** | **`85,3% / 97,7% / 80,6% / 87,8%`** |
+| 3 | 275 | 87,59% | 87,36% | 87,27% | 35,07 | `85,8% / 97,4% / 76,4% / 89,8%` |
+| 4 | 200 | 87,92% | 87,59% | 87,60% | 30,51 | `85,9% / 96,8% / 82,6% / 85,1%` |
+| **Rata-rata** | **300** | **87,05%** | **86,93% ± 1,08%** | **86,91% ± 1,07%** | **36,93** *(total 184,66)* | **`85,8% / 97,1% / 79,0% / 85,8%`** |
+
+### C. Analisis Singkat Hasil
+
+* **Seed Terbaik:** **Seed 2** menghasilkan performa tertinggi dengan Test Accuracy **`87,88%`** dan Macro-F1 **`87,84%`** (sedikit melampaui rata-rata paper `87,68%`).
+* **Analisis Selisih & Variansi:** Selisih kecil rata-rata (`−0,75%`) serta standar deviasi yang sedikit lebih besar (`±1,08%` vs `±0,50%`) terutama dipengaruhi oleh **Seed 1** (`84,86%`), yang mengalami *early stopping* lebih awal (`best_step = 150`) dengan akurasi kelas *Business* turun ke `74,4%`, selain perbedaan versi perangkat keras/pustaka (PyTorch `2.14` + NVIDIA L4 dibanding PyTorch `1.12` + RTX A5000 pada paper).
+* **Pola Kesulitan Antar Kelas:** Kelas **Sports** paling mudah diklasifikasikan (rata-rata `97,1%`), sedangkan kelas **Business** paling sulit (rata-rata `79,0%`) karena sering tumpang tindih secara topik dengan *Sci/Tech* dan *World*.
+

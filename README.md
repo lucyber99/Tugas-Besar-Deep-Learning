@@ -74,13 +74,7 @@ Semua notebook bersifat mandiri (tidak bergantung pada file lain di repository) 
 
 [baseline/JointMatch_Baseline_AGNews.ipynb](baseline/JointMatch_Baseline_AGNews.ipynb) mengikuti kode resmi penulis (`panel_main.py`, `main.py`, `dataloader.py`, `netgroup.py`, `criterions.py`): PyTorch & HuggingFace Transformers, 2 jaringan `bert-base-uncased` berbeda inisialisasi ($f$ dan $g$), `AdamW` (`lr = 1e-5`, `eps = 1e-8`), `batch_size = 8`, `ul_ratio = 10`, `max_length = 255`, *weak augmentation* (`synonym_aug` 30% + *online* WordNet 5%), *strong augmentation* (`back_translation` EN→DE→EN), *adaptive local threshold* ($\tau = 0,98$, $\lambda = 0,9$), *cross-labeling*, *weighted disagreement & agreement* ($\delta = 0,9$), validasi tiap `25` *step* pada `dev.csv`, *early stopping* (`patience = 10`), dan evaluasi 5 *seed* (`0, 1, 2, 3, 4`). Penjelasan rincinya tersedia di [baseline/README.md](baseline/README.md).
 
-**Cara menjalankan:**
-1. Buka notebook di Google Colab (*File → Open notebook → GitHub*).
-2. Pilih *Runtime → Change runtime type → GPU* (L4 / A100 / T4).
-3. Jalankan *Runtime → Run all* (dataset otomatis diunduh ke Google Drive pada `MyDrive/JointMatch_TubesDL/data_cache/ag_news/`).
-4. Sel akhir menyimpan hasil ke `MyDrive/JointMatch_TubesDL/results/baseline_jointmatch_agnews/`: *checkpoint* terbaik (`checkpoints/`), `summary_per_seed.csv`, `summary_avgrun.csv`, `training_statistics_seed*.csv`, `config_used.json`, `learning_curves.png`, `pseudo_label_quantity_quality.png`, `classwise_pseudo_labels.png`, dan `confmat_norm.png`. Salinan hasilnya (tanpa file model `.pt`) disimpan di `baseline/hasil/`.
 
----
 
 ## Eksperimen Tambahan
 
@@ -98,7 +92,7 @@ Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota mengusulkan dan me
 | ID | Kategori | Yang Dilakukan Baseline | Perubahan Kami | Alasan / Hipotesis | PIC | Hasil |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | E1 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
-| E2 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E2 | Pembobotan *Loss* | Bobot biner *mask* XOR/AND (`0,9` / `0,1`) | **E2a:** bobot kontinu berbasis *confidence* aktual kedua jaringan (*True Agreement* `0,15–0,30`, *True Disagreement* `0,30–0,90`); **E2b:** + memori keandalan temporal $R_t(\text{idx})$ | Pada baseline, sampel *agreement* bersih hanya berbobot `0,1` sementara *XOR* ber-*confidence* rendah langsung berbobot `0,9` (memicu *drop* Seed 1 & kelas *Business*); diharapkan Acc/F1 naik & `std` menyempit | Muhammad Rafiq Ridho | **E2a (5 seed):** Acc `87,98 ± 0,34%` (`+1,05%`, `std −0,74%`), F1 `87,95 ± 0,36%` (`+1,05%`), *Business* `81,62%` (`+2,66%`), menang 5/5 seed. **E2a Ensemble:** Acc `89,16%`, F1 `89,13%`. **E2b:** *(menunggu hasil)*. [Rincian](eksperimen/E2/README.md) |
 | E3 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E4 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E5 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
@@ -121,7 +115,9 @@ Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed
 | Paper (Tabel 3 — JointMatch) | 87,68% ± 0,5 | 87,64% ± 0,5 | target |
 | Baseline (JointMatch, 5 seed) | 86,93% ± 1,08% | 86,91% ± 1,07% | Tercapai (accuracy 99,14%, Macro-F1 99,16%) |
 | E1 — (isi) | (isi) | (isi) | (isi) |
-| E2 — (isi) | (isi) | (isi) | (isi) |
+| E2a — Confidence-Guided Soft Weighting (rata-rata 5 seed) | 87,98% ± 0,34% | 87,95% ± 0,36% | Tercapai (accuracy 100,34%, Macro-F1 100,36%; +1,05% vs baseline) |
+| E2a — Confidence-Guided Soft Weighting (ensemble 5 seed) | 89,16% | 89,13% | Tercapai (accuracy 101,69%, Macro-F1 101,70%; +2,23% vs baseline) |
+| E2b — Temporal Consistency Weighting (5 seed) | (isi) | (isi) | (isi) |
 | E3 — (isi) | (isi) | (isi) | (isi) |
 | E4 — (isi) | (isi) | (isi) | (isi) |
 | E5 — (isi) | (isi) | (isi) | (isi) |

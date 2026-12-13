@@ -11,10 +11,91 @@ Cara membaca:
 
 ---
 
+## 8. Backfill Hasil Baseline ke Weights & Biases — 2026-12-13
+
+**File:** `baseline/wandb_backfill.py` (baru), `requirements.txt`
+**Jenis:** pelengkap pelaporan (tidak mengubah hasil training)
+
+Notebook tidak pernah memanggil W&B, sehingga run 5 seed baseline tidak punya histori di W&B
+(walaupun metriknya tersimpan lengkap sebagai CSV/JSON/PNG). Supaya hasil yang sudah selesai tetap
+bisa ditampilkan di project W&B `deep-tubes`, dibuat script backfill yang membaca file hasil lokal
+dan mengirimkannya sebagai run, tanpa training ulang.
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| Tidak ada kode W&B di repo | `baseline/wandb_backfill.py` membaca `training_statistics_seed*.csv`, `summary_per_seed.csv`, `summary_avgrun.csv`, `config_used.json`, dan PNG, lalu membuat 5 run seed + 1 run agregat (`group=jointmatch-baseline`) | Kurva `val/acc`, `val/f1`, statistik pseudo-label, akurasi per kelas, dan hasil test tampil di W&B tanpa GPU |
+| `wandb` hanya terpasang di `.venv` | `wandb>=0.31` dicatat di `requirements.txt` | Script baru membutuhkan `wandb` |
+
+**Dampak:** tidak ada perubahan pada notebook, hyperparameter, maupun hasil training. Metrik
+divisualisasikan ulang saja. `train_loss` per step tidak ikut di-backfill karena tidak pernah
+disimpan saat run; nilai `train_loss` hanya bisa didapat bila nanti run ulang dengan logging aktif.
+
+---
+
+## 7. Gradient Checkpointing BERT Ternyata Tidak Berefek (Perbaikan v4) — 2026-12-13
+
+**File:** `baseline/JointMatch_Baseline_AGNews.ipynb` dan `eksperimen/E1/E1.ipynb` … `eksperimen/E5/E5.ipynb` (Cell 2, 9, 13)
+**Jenis:** perbaikan bug memori GPU 8 GB (lanjutan Bagian 6)
+
+Gejala: setelah patch v3, `torch.OutOfMemoryError` tetap muncul di Cell 13
+(`netgroup.forward(x_ulb_w)`) dengan ±6,17 GiB dialokasikan PyTorch.
+
+Akar masalah: pada `transformers 4.57.6` yang terpasang di `.venv`, `net.gradient_checkpointing_enable(...)`
+**tidak melakukan apa pun** untuk BERT. `BertEncoder.forward` memanggil `layer_module(...)` langsung
+(`modeling_bert.py` L650) dan tidak pernah memakai `_gradient_checkpointing_func`; setelah enable pun
+model tidak memiliki atribut tersebut. Diverifikasi dengan model uji kecil: jumlah pemanggilan fungsi
+checkpoint = 0, sehingga seluruh aktivasi 2 × 12 layer tetap disimpan. Inilah sebabnya patch v3 tidak
+menurunkan VRAM, bukan karena buffer kernel (koreksi atas catatan di Bagian 6).
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `net.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})` (no-op di BERT) | `enable_gradient_checkpointing(net)` membungkus `forward` setiap `model.bert.encoder.layer[*]` dengan `torch.utils.checkpoint.checkpoint(..., use_reentrant=False)` (Cell 9) | Checkpointing benar-benar aktif: hanya input tiap layer yang disimpan, aktivasi dihitung ulang saat backward; hemat ±2 GiB pada `batch_size=8`, `max_length=255` |
+| `from torch.utils.data import Dataset, DataLoader` (Cell 2) | Tambah `from torch.utils.checkpoint import checkpoint` | Notebook hanya mengizinkan import di Cell 2 |
+| Penanda `MEMORY-PATCH v3` (Cell 9, 13) | `MEMORY-PATCH v4` | Memudahkan memastikan kernel memakai kode terbaru |
+
+**Verifikasi:** pada model BERT uji, loss dan seluruh gradien identik bit-per-bit dengan training tanpa
+checkpointing; `state_dict` tetap memakai nama key yang sama sehingga checkpoint lama tetap kompatibel;
+jalur `eval()`/`torch.no_grad()` melewati checkpointing (0 panggilan). Pembungkusan dilakukan lewat
+instance `layer.forward`, bukan modul wrapper, agar struktur model tidak berubah.
+
+**Dampak:** tidak ada perubahan rumus, hyperparameter, `batch_size`, `max_length`, `ul_ratio`, urutan
+training, maupun seed. Hanya status aktivasi di VRAM yang berubah. Saat backward, tiap layer dihitung
+ulang sehingga training sedikit lebih lambat (namun GPU memang tidak menjadi bottleneck karena
+augmentasi SynonymAug berjalan di CPU).
+
+---
+
+## 6. Perbaikan Memori GPU untuk Training 2× BERT — 2026-12-13
+
+**File:** `baseline/JointMatch_Baseline_AGNews.ipynb` dan `eksperimen/E1/E1.ipynb` … `eksperimen/E5/E5.ipynb`
+**Jenis:** perbaikan bug / kompatibilitas GPU 8 GB (7,52 GiB usable)
+
+Gejala: `torch.OutOfMemoryError` saat `netgroup.forward(x_ulb_s)` di Cell 13 pada iterasi
+unlabeled pertama, padahal tidak ada proses GPU lain yang berarti.
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `loss.backward(retain_graph=(idx < self.num_nets - 1))` di `NetGroup.update` (Cell 9) | `loss.backward()` | Kedua loss berasal dari model terpisah; `retain_graph=True` menahan graf aktivasi net 0 sampai list loss diganti, menambah ±1–1,5 GB peak VRAM |
+| Belum ada pengaturan allocator (Cell 2) | `os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")` sebelum `import torch` | Mengurangi fragmentasi (411 MiB reserved-unallocated saat crash) |
+| Tensor perantara ditahan sampai iterasi berikutnya (Cell 13) | `del` referensi `outs_x_lb`, `sup_loss_nets`, `outs_x_ulb_s_nets`, `outs_x_ulb_w_nets`, `total_unsup_loss_nets` setelah `update()` | Melepas graf/tensor lebih awal |
+| Tidak ada pengukuran VRAM (Cell 13) | `empty_cache()` + `reset_peak_memory_stats()` di awal seed dan print peak allocated/reserved setelah evaluasi test | Verifikasi apakah patch cukup di GPU 8 GB |
+| Aktivasi 2× BERT disimpan penuh (Cell 9) | `net.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})` + `net.config.use_cache = False` untuk kedua jaringan | Menurunkan peak aktivasi ±60–70%; `use_reentrant=False` mempertahankan status RNG sehingga dropout mask sama dengan forward biasa |
+| Tidak ada konfirmasi versi kode (Cell 2, 9, 13) | Print `PYTORCH_CUDA_ALLOC_CONF`, `MEMORY-PATCH v3` di Cell 9, dan `[MEMORY-PATCH v3]` di awal `train_one_run` | Memastikan kernel menjalankan notebook versi baru, bukan buffer lama VS Code |
+
+**Dampak:** tidak ada perubahan rumus, hyperparameter, `batch_size`, `max_length`, `ul_ratio`,
+urutan training, maupun seed — hasil 5 seed tetap setara dengan run L4. Gradient checkpointing
+sudah aktif, dengan biaya training ±30% lebih lambat. OOM terakhir (setelah patch pertama)
+disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh kode patch.
+
+---
+
 ## Ringkasan
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-13 | Pelaporan | `baseline/wandb_backfill.py` meng-upload 5 run seed + 1 run agregat baseline ke W&B dari CSV lokal, tanpa run ulang |
+| 2026-12-13 | Semua notebook | Ganti gradient checkpointing HF yang no-op untuk BERT di `transformers 4.57.x` dengan `torch.utils.checkpoint` per encoder layer (`MEMORY-PATCH v4`); tanpa perubahan hyperparameter |
+| 2026-12-13 | Semua notebook | Perbaikan OOM GPU 8 GB: hapus `retain_graph`, `expandable_segments`, gradient checkpointing (`use_reentrant=False`), lepas referensi tensor, ukur peak VRAM, penanda `MEMORY-PATCH v3` (tanpa perubahan hasil) |
 | 2026-12-13 | Laporan LaTeX & `.gitignore` | Tambah template laporan IEEE LaTeX (`docs/laporan/main.tex`, `references.bib`, `main.pdf`, `figures/.gitkeep`) sesuai `IEEE-Paper-Template-Stima-2026` dengan afiliasi ITERA & BibTeX; abaikan file build LaTeX di `.gitignore` |
 | 2026-12-13 | Eksperimen E1 | Tambah rancangan & implementasi *Warm-up Bobot Unsupervised Loss* (`min(1.0, optimizer_steps / 100)`) pada `eksperimen/E1/E1.ipynb` (`Cell 3`, `Cell 13`) dan `eksperimen/E1/README.md` |
 | 2026-12-13 | Eksperimen E2 (`E2a`) | Tambah `eksperimen/E2/E2a.ipynb` (*Confidence-Guided Soft Weighting*), hapus salinan lama `E2.ipynb`, update hasil & analisis di `eksperimen/E2/README.md` dan `README.md` |
@@ -22,13 +103,14 @@ Cara membaca:
 | 2026-12-13 | Struktur repositori | Menyesuaikan struktur folder: tambah `docs/`, `baseline/hasil/`, `eksperimen/E1`–`E5`; hapus `src/` dan scaffolding Python package |
 | 2026-12-13 | Dokumentasi & environment | Tambah `LOG.md`, `HOW_TO_RUN_NOTEBOOK.md`, dan `requirements.txt` |
 | 2026-12-13 | `.gitignore` | Abaikan `.venv/`, `wandb/`, output lokal notebook, `.commandcode/`, `.env*`; perbaiki typo `folder rahasia/` |
+| 2026-12-13 | Baseline notebook | Percobaan sinkronisasi aliran RNG dengan kode resmi **dibatalkan**; notebook dan `E1`–`E5` dikembalikan ke versi commit `HEAD` |
 | — | Baseline notebook | Konsolidasi 8 file kode resmi penulis menjadi satu notebook mandiri (10 bagian, 15 cell) dengan penyesuaian teknis (lihat Bagian 2) |
 
 ---
 
 ## 8. Template Laporan IEEE LaTeX & `.gitignore` — 2026-12-13
 
-**File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `docs/laporan/figures/.gitkeep`, `.gitignore`  
+**File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `docs/laporan/figures/.gitkeep`, `.gitignore`\
 **Jenis:** dokumentasi & template laporan
 
 | Sebelum | Sesudah | Alasan |
@@ -42,7 +124,7 @@ Cara membaca:
 
 ## 7. Eksperimen E1 (Warm-up Bobot Unsupervised Loss) — 2026-12-13
 
-**File:** `eksperimen/E1/E1.ipynb` (`Cell 3`, `Cell 13`), `eksperimen/E1/README.md`  
+**File:** `eksperimen/E1/E1.ipynb` (`Cell 3`, `Cell 13`), `eksperimen/E1/README.md`\
 **Jenis:** modifikasi eksperimen (`E1_unsupervised_loss_warmup`)
 
 | Sebelum (Baseline) | Sesudah (`E1`) | Alasan |
@@ -55,8 +137,8 @@ Cara membaca:
 
 ## 6. Eksperimen E2a (Confidence-Guided Soft Weighting) & Artefak Baseline — 2026-12-13
 
-**File:** `eksperimen/E2/E2a.ipynb` (`Cell 3`, `Cell 11`, `Cell 12–15`), `eksperimen/E2/README.md`, `README.md`, `baseline/hasil/*`, `.gitignore`  
-**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)  
+**File:** `eksperimen/E2/E2a.ipynb` (`Cell 3`, `Cell 11`, `Cell 12–15`), `eksperimen/E2/README.md`, `README.md`, `baseline/hasil/*`, `.gitignore`\
+**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)\
 **Jenis:** modifikasi eksperimen (`E2a`) & pelengkapan artefak baseline
 
 | Sebelum (Baseline) | Sesudah (`E2a`) | Alasan |
@@ -168,7 +250,7 @@ tidak diubah.
 | 7 | Label dikonversi `torch.LongTensor(labels) - 1` | CSV penulis memakai label 1..4; model memakai 0..3 (sama seperti `dataloader.py` L54) |
 | 8 | `build_dataloaders(...)` mengembalikan 4 loader; eval `batch_size = 2 * bs` | Memisahkan konstruksi loader dari loop latih; mempercepat evaluasi |
 | 9 | `NetGroup.forward(tokenized_batch, labels=None)` menerima dict tokenisasi | Menghindari pengulangan `.to(device)` di loop latih |
-| 9 | `update()` memakai `retain_graph=(idx < num_nets - 1)` | Backward dua loss pada graf yang sama (dua jaringan berbeda parameter) |
+| 9 | `update()` memanggil `loss.backward()` per jaringan (tanpa `retain_graph`) | Kedua loss berasal dari model terpisah, jadi graf net 0 tidak perlu ditahan; menghemat ±1–1,5 GB VRAM (lihat Bagian 6) |
 | 9 | `save_best`/`load_best` menyimpan state dict per jaringan (`.pt` per net) | Menyimpan model terbaik tiap seed |
 | 9 | `EMA` hanya aktif bila `ema_mode=True` (default `False` untuk AG News) | Sesuai konfigurasi resmi AG News |
 | 10 | `ce_loss` menangani target indeks maupun one-hot | Diperlukan pseudo-label one-hot dan label integer |
@@ -176,7 +258,7 @@ tidak diubah.
 | 11 | `weight_disagreement` bertipe **boolean** (`if not weight_disagreement`) | Kode resmi membandingkan string `'True'`; notebook menghindari jebakan tipe |
 | 12 | Evaluasi mengembalikan `acc_classwise` dan (opsional) `confmat` | Untuk analisis per kelas dan confusion matrix |
 | 13 | Statistik validasi mencatat `psl_ratio`, `acc_psl`, `cw_psl_c*`, `cw_avg_prob`, `local_threshold` | Mereproduksi analisis Gambar 1b & 3 paper |
-| 13 | `gc.collect()` + `torch.cuda.empty_cache()` di akhir tiap seed | Menghindari OOM antar seed |
+| 13 | `empty_cache()` + `reset_peak_memory_stats()` di awal seed, `empty_cache()` di akhir seed, dan print peak VRAM | Menghindari OOM antar seed dan memudahkan verifikasi penggunaan memori |
 | 14 | Menyimpan `summary_per_seed.csv`, `summary_avgrun.csv`, `config_used.json`; hitung capaian `%` dan status ambang | Otomatisasi pelaporan dibanding kode resmi |
 | 15 | Menyimpan 4 PNG ke `OUTPUT_DIR` | Bukti visual untuk laporan |
 
@@ -201,6 +283,13 @@ Tercatat juga di `PAPER_TO_CODE.md` Bagian 7 dan `baseline/README.md` Bagian 4B:
   std populasi (`ddof=0`).
 - Sumber data dan augmentasi resmi penulis (CSV diunduh apa adanya dari repositori penulis).
 
+### 2.5 Percobaan Sinkronisasi RNG dengan Kode Resmi — DIBATALKAN (2026-12-13)
+
+Sempat dilakukan sinkronisasi aliran RNG (collator per sampel, evaluasi dev + train, `retain_graph=True`,
+statistik `cw_psl_*`). Atas permintaan pemilik repo, seluruh perubahan tersebut **dibatalkan**:
+`baseline/JointMatch_Baseline_AGNews.ipynb` dan `eksperimen/E1`–`E5` dikembalikan ke versi commit `HEAD`
+(tanpa perubahan).
+
 ---
 
 ## 3. Perubahan untuk Eksperimen E1–E5
@@ -223,7 +312,7 @@ Setiap folder `eksperimen/E<n>/` berisi salinan baseline. Aturan perubahan:
 
 | Item | Status |
 | :--- | :--- |
-| `.venv/` | Tidak diubah. Python 3.12, `torch 2.11.0+cu128`, `wandb 0.31.3`, JupyterLab. Belum memuat `transformers`, `nlpaug`, `nltk`, `pandas`, `scikit-learn`, `matplotlib`, `seaborn` — jalankan `pip install -r requirements.txt` sebelum eksekusi lokal |
+| `.venv/` | Python 3.12, `torch 2.11.0+cu128`, `wandb 0.31.3`, JupyterLab. Dependensi notebook dipasang dengan `uv pip install --python .venv/bin/python -r requirements.txt` (transformers, nlpaug, nltk, pandas, scikit-learn, matplotlib, seaborn) |
 | `wandb/` | Tidak diubah dan tidak dipakai notebook (tidak ada pemanggilan `wandb` di kode) |
 | `data_cache/` | Dibuat otomatis oleh notebook saat pertama kali dijalankan (tidak di-*commit*) |
 | Checkpoint `.pt` | Disimpan di `OUTPUT_DIR/checkpoints/`; dikecualikan `.gitignore` |

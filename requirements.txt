@@ -19,3 +19,6 @@ tqdm>=4.66
 # Kernel Jupyter untuk menjalankan notebook secara lokal
 jupyterlab>=4.0
 ipykernel>=6.29
+
+# Backfill hasil training ke Weights & Biases (baseline/wandb_backfill.py)
+wandb>=0.31

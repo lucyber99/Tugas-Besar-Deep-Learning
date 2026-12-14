@@ -11,6 +11,23 @@ Cara membaca:
 
 ---
 
+## 10. Eksperimen E5: Label Smoothing pada Unsupervised Consistency Loss — 2026-12-14
+
+**File:** `eksperimen/E5/E5.ipynb` (`Cell 0, 3, 10, 13`), `eksperimen/E5/hasil/*`, `eksperimen/E5/README.md`, `README.md`  
+**Penanggung jawab:** Bonifasius Ezra Mariano (`123140196`)  
+**Jenis:** modifikasi eksperimen & dokumentasi hasil 5 seed
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `consistency_loss` memakai *hard one-hot pseudo-label* ($\epsilon = 0$) dengan `exp_name = "baseline_jointmatch_agnews"` | Menambahkan `CONFIG["label_smoothing"] = 0.1` (`exp_name = "E5_label_smoothing_consistency"`) di `Cell 3`, menerapkan $q_{\text{smooth}} = (1 - \epsilon)\hat{q}_b + \epsilon / C$ di `consistency_loss` (`Cell 10`), dan meneruskan argumennya di `train_one_run` (`Cell 13`) | Meredam *confirmation bias* dari ~10–11% *pseudo-label* keliru pada baseline, memperbaiki kelas *Business*, dan menekan variansi antar *seed* |
+
+**Dampak (5 Seed Penuh `[0, 1, 2, 3, 4]` di Kaggle GPU):**
+- **Test Accuracy:** **`87,61% ± 0,49%`** (**`+0,68%`** vs Baseline `86,93% ± 1,08%`, std menyusut `−0,59%`, capaian **`99,92%`** dari paper `87,68%`).
+- **Test Macro-F1:** **`87,59% ± 0,51%`** (**`+0,68%`** vs Baseline `86,91% ± 1,07%`, std menyusut `−0,56%`, capaian **`99,95%`** dari paper `87,64%`).
+- **Per Kelas & Seed:** Menang di **4/5 seed** (Seed 1 melonjak `84,86% → 88,37%`, `+3,51%`; Seed 4 mencapai `87,78%`), akurasi kelas *Business* naik dari `79,0%` menjadi **`81,4%` (`+2,4%`)**, dan kesalahan *Business → Sci/Tech* turun dari `17%` menjadi `15%`.
+
+---
+
 ## 9. Eksperimen E2 Terkontrol di Colab L4 (`E2a_L4` & `E2b_L4`) & Diagram Alur Baseline — 2026-12-14
 
 **File:** `eksperimen/E2/JointMatch_Baseline_AGNews_L4.ipynb`, `eksperimen/E2/E2a_L4.ipynb`, `eksperimen/E2/E2b_L4.ipynb`, `eksperimen/E2/hasil/baseline_L4/*`, `eksperimen/E2/README.md`, `README.md`, `baseline/README.md`, `baseline/alur_reproduksi_baseline.jpg`  

@@ -14,7 +14,7 @@ Repositori ini berisi reimplementasi dan reproduksi metode **JointMatch** untuk 
 | 2 | Muhammad Rafiq Ridho | 123140197 | E2 | Bobot kontinu per-sampel berbasis confidence dan konsistensi temporal |
 | 3 | (isi) | (isi) | E3 | (isi keterangan eksperimen yang dilakukan) |
 | 4 | (isi) | (isi) | E4 | (isi keterangan eksperimen yang dilakukan) |
-| 5 | (isi) | (isi) | E5 | (isi keterangan eksperimen yang dilakukan) |
+| 5 | Bonifasius Ezra Mariano | 123140196 | E5 | Label smoothing ($\epsilon = 0{,}1$) pada unsupervised consistency loss |
 
 ---
 
@@ -95,7 +95,7 @@ Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota mengusulkan dan me
 | E2 | Pembobotan *Loss* | Bobot biner *mask* XOR/AND (`0,9` / `0,1`) | **E2a_L4:** bobot kontinu berbasis *confidence* aktual (*True Agreement* `0,15–0,30`, *True Disagreement* `0,30–0,90`); **E2b_L4:** + memori keandalan temporal per-sampel $R_t(\text{idx})$ (EMA *margin* & konsistensi kelas, $\beta = 0,80$) | Pada baseline L4, sampel *agreement* bersih hanya berbobot `0,1` sementara *XOR* ber-*confidence* rendah/fluktuatif langsung berbobot `0,9` (memicu *drop* Seed 1 `84,86%` & kelas *Business*); diharapkan Acc/F1 naik & `std` menyempit | Muhammad Rafiq Ridho | **Semua di Colab L4 (3 seed `[1,0,2]` vs Base L4 `86,56 ± 1,26%`):** **E2a_L4:** Acc `86,89 ± 0,96%` (`+0,32%`), F1 `86,85 ± 0,98%` (`+0,29%`), *Business* `79,70%` (`+1,10%`). **E2b_L4:** Acc **`88,20 ± 0,31%`** (**`+1,64%`**, `std −0,96%`), F1 **`88,19 ± 0,32%`** (**`+1,63%`**), *Business* **`82,27%`** (**`+3,67%`**), menang 3/3 seed atas Base & E2a. [Rincian](eksperimen/E2/README.md) |
 | E3 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E4 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
-| E5 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E5 | Fungsi Loss | Hard one-hot pseudo-label + standard CE pada `consistency_loss` ($\epsilon = 0$) | Tambah label smoothing $\epsilon = 0{,}1$ pada target `consistency_loss` (`Cell 3, 10, 13`) | Meredam *confirmation bias* dari ~10% pseudo-label salah, memperbaiki kelas *Business*, dan menekan variansi antar *seed* | Bonifasius Ezra Mariano | Acc `87,61% ± 0,49%` (+0,68%), F1 `87,59% ± 0,51%` (+0,68%) |
 
 **Catatan untuk pengisi:**
 * **Yang Dilakukan Baseline:** tulis pengaturan baseline yang akan diubah (misalnya *"bobot disagreement tetap $\delta = 0,9$"*).
@@ -119,4 +119,4 @@ Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed
 | E2b_L4 — Confidence + Temporal Consistency Weighting (3 seed `[1,0,2]`, Colab L4) | 88,20% ± 0,31% | 88,19% ± 0,32% | Tercapai (accuracy 100,60%, Macro-F1 100,63%; +1,64% vs baseline L4 3-seed) |
 | E3 — (isi) | (isi) | (isi) | (isi) |
 | E4 — (isi) | (isi) | (isi) | (isi) |
-| E5 — (isi) | (isi) | (isi) | (isi) |
+| E5 — Label Smoothing Consistency Loss ($\epsilon = 0{,}1$) | 87,61% ± 0,49% | 87,59% ± 0,51% | Tercapai (accuracy 99,92%, Macro-F1 99,95%; +0,68% vs baseline) |

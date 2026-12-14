@@ -1,0 +1,48 @@
+{
+  "exp_name": "E5_label_smoothing_consistency",
+  "dataset_name": "ag_news",
+  "data_urls": {
+    "train": "https://raw.githubusercontent.com/HenryPengZou/JointMatch/main/data/ag_news/train.csv",
+    "dev": "https://raw.githubusercontent.com/HenryPengZou/JointMatch/main/data/ag_news/dev.csv",
+    "test": "https://raw.githubusercontent.com/HenryPengZou/JointMatch/main/data/ag_news/test.csv"
+  },
+  "num_classes": 4,
+  "class_names": [
+    "World",
+    "Sports",
+    "Business",
+    "Sci/Tech"
+  ],
+  "n_labeled_per_class": 10,
+  "max_length": 255,
+  "weak_aug_col": "synonym_aug",
+  "strong_aug_col": "back_translation",
+  "online_syn_p": 0.05,
+  "backbone": "bert-base-uncased",
+  "num_nets": 2,
+  "batch_size": 8,
+  "ul_ratio": 10,
+  "lr": 1e-05,
+  "weight_u_loss": 1.0,
+  "psl_threshold_h": 0.98,
+  "ema_momentum": 0.9,
+  "disagree_weight": 0.9,
+  "label_smoothing": 0.1,
+  "adaptive_threshold": true,
+  "cross_labeling": true,
+  "weight_disagreement": true,
+  "ema_mode": false,
+  "val_interval": 25,
+  "early_stop_tolerance": 10,
+  "max_epoch": 10000,
+  "max_step": 100000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "paper_target_acc": 87.68,
+  "paper_target_f1": 87.64
+}

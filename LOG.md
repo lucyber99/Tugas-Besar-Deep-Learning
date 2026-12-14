@@ -193,6 +193,14 @@ Cara membaca:
 | Belum ada dokumen rancangan, hasil, dan analisis E4 | `eksperimen/E4/README.md` diisi penuh: rancangan, rumus, tabel tiga peran *hard mask*, tabel nilai bobot untuk `sigma = 0,10`, dua keputusan desain (normalisasi massa bobot & pemilihan `sigma`), cara menjalankan, tabel hasil kosong, rencana analisis, dan keterbatasan | Mengisi slot E4 pada struktur repository dan menyiapkan kerangka pelaporan |
 | Tabel `PAPER_TO_CODE.md` §8 baris 4, tabel "Daftar Eksperimen" & "Hasil" di `README.md` masih `(isi)` untuk E4 | Diisi ringkasan E4 (kategori, perubahan, lokasi kode, hipotesis, status belum dijalankan) | Konsistensi lintas dokumen |
 
+**Revisi — 2026-12-14 (setelah commit pertama, sebelum push):**
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `eksperimen/E4/E4.ipynb` diturunkan dari salinan lama `eksperimen/E2/JointMatch_Baseline_AGNews_L4.ipynb` yang **belum** memuat `MEMORY-PATCH v4` (masih `retain_graph=True`, tanpa `torch.utils.checkpoint`) | Notebook diturunkan ulang dari `baseline/JointMatch_Baseline_AGNews.ipynb` **terbaru** (`MEMORY-PATCH v4`: gradient checkpointing per encoder layer, `retain_graph` dihapus, `PYTORCH_CUDA_ALLOC_CONF`) dan seluruh 21 edit E4 diterapkan ulang melalui spec + patcher (setiap edit divalidasi tepat satu kecocokan) | Tanpa v4, training 2×BERT `batch_size=8`, `max_length=255` memakai ±6,55 GiB VRAM (OOM di GPU 8 GB, mustahil di GPU 4 GB) dan notebook tidak lagi *apple-to-apple* dengan baseline terbaru repo |
+
+> **Temuan penting untuk pemilik slot lain:** `eksperimen/E1/E1.ipynb` dan `eksperimen/E5/E5.ipynb` juga masih turunan salinan lama (mengandung `retain_graph=True`, tanpa `MEMORY-PATCH v4`). Efek v4 sudah diverifikasi tidak mengubah hasil (loss & gradien bit-identik), jadi angka E1/E5 tetap sah — tetapi keduanya lebih boros VRAM daripada baseline repo. **Belum diubah** oleh E4; menunggu keputusan pemiliknya.
+
 **Catatan desain yang wajib dibaca sebelum menjalankan:**
 - `softmatch_sigma = 0,10` adalah **hyperparameter adaptasi**, bukan angka dari paper SoftMatch (di kode asli SoftMatch `sigma` bekerja pada probabilitas ternormalkan jumlah kelas). Sensitivitas `sigma` (0,02 / 0,05 / 0,10) dan saklar `soft_loss_normalize = False` (varian yang hanya mengganti *gate*, agregasi tetap dibagi `batch_size`) belum dieksperimenkan.
 - *Hard mask* **tetap dihitung** dan masih dipakai untuk (a) pembobotan `XOR`/`AND` pada `compute_disagreement_weights` dan (b) statistik pseudo-label; yang berubah hanya perannya sebagai *gate* pada `consistency_loss`.
@@ -204,6 +212,14 @@ Cara membaca:
 - **Confound magnitudo loss terukur:** pada uji *smoke* (`B = 8`, hanya `2/8` sampel lolos *hard mask* `tau = 0,98`), agregasi `sum/sum(w)` menghasilkan loss **5,73×** lebih besar daripada baseline `mean/B`, sedangkan varian `soft_loss_normalize = False` hanya **1,35×**. Bila E4 menang, kedua varian **harus** dijalankan agar efek *soft weighting* terpisah dari efek besaran bobot loss (didokumentasikan di `eksperimen/E4/README.md` §1.4 dan header `E4.ipynb`).
 - Bobot `w_b` untuk `sigma = 0,10`, `mu = 0,98` dihitung dan dicatat di `eksperimen/E4/README.md` (mis. `p = 0,95 → w = 0,956` yang di baseline bernilai 0; `p = 0,80 → w = 0,198`).
 - Langkah berikutnya: jalankan *screening* (mis. seed `[0, 1]`) untuk melihat apakah `psl_ratio` dan akurasi naik, lalu 5 *seed* penuh dan salin CSV/PNG ke `eksperimen/E4/hasil/`.
+
+**Run lokal seed 1 dengan batas waktu 2,5 jam (GPU 4 GB):**
+
+- Environment: venv terpisah `.venv_jm_e4` **di luar repo** (`D:/deep learning course/.venv_jm_e4`) berbasis `--system-site-packages` (mewarisi `torch 2.6.0+cu124`, `transformers 4.22.2`, `nlpaug 1.1.11`), ditumpangi `numpy 1.26.4` + `scikit-learn 1.3.2` + `nltk 3.8.1` untuk memperbaiki ABI numpy global 1.21.5 yang membuat `scipy`/`sklearn`/`nltk` gagal diimpor. Venv sengaja di luar repo agar `git status` tetap bersih.
+- `USE_TF=0` diperlukan di mesin ini: `nlpaug` menarik `transformers.pipeline` yang memicu import TensorFlow global (gagal, DLL). TF tidak dipakai eksperimen.
+- Runner mengeksekusi cell notebook **apa adanya** (tanpa mengubah algoritma), hanya `CONFIG["seeds"] = [1]`, ditambah shim `display` (fungsi khas Jupyter) dan *side-channel* `runner_val_log.csv` agar kurva validasi tetap tersimpan bila run dihentikan cap waktu.
+- Verifikasi *dry-run* (data AG News asli + 1 supervised + 1 unlabeled step jalur E4): **peak VRAM 3,73 GiB** dari 4,00 GiB GPU; `soft_threshold=False` tetap bit-identik baseline.
+- Angka test seed 1 diisi setelah run selesai. **Status: 1 seed = indikatif**, bukan pengganti protokol 5 seed.
 
 ---
 

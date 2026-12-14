@@ -85,6 +85,7 @@ Diukur pada uji *smoke* bertensor dummy (`B = 8`, **hanya 2 dari 8 sampel** lolo
 * Hyperparameter Tabel 10 paper: `lr = 1e-5`, `batch_size = 8`, `ul_ratio = 10`, `psl_threshold_h = 0,98`, `ema_momentum = 0,9`, `disagree_weight = 0,9`, `max_length = 255`, `n_labeled_per_class = 10`.
 * Protokol: `val_interval = 25`, `early_stop_tolerance = 10`, seed `[0, 1, 2, 3, 4]`, metrik Accuracy & Macro-F1, std populasi (`ddof = 0`), evaluasi = rata-rata *softmax* dua jaringan.
 * Sumber data & augmentasi resmi penulis (CSV diunduh apa adanya dari repositori penulis).
+* **`MEMORY-PATCH v4` diwarisi dari baseline terbaru** (gradient checkpointing per *encoder layer* via `torch.utils.checkpoint`, `retain_graph` dihapus, `PYTORCH_CUDA_ALLOC_CONF`): tidak mengubah rumus maupun hasil (loss & gradien bit-identik), hanya konsumsi VRAM — dan itulah yang membuat run di GPU 4 GB mungkin (peak terukur 3,73 GiB).
 * Fungsi `consistency_loss` asli dibiarkan utuh sehingga baseline tetap dapat direproduksi dengan `soft_threshold = False`.
 
 ---
@@ -96,6 +97,19 @@ Diukur pada uji *smoke* bertensor dummy (`B = 8`, **hanya 2 dari 8 sampel** lolo
 3. Hasil tersimpan otomatis di `MyDrive/JointMatch_TubesDL/results/E4_softmatch_soft_threshold/`.
 4. Salin CSV hasil (`summary_per_seed.csv`, `summary_avgrun.csv`, `training_statistics_seed*.csv`), `config_used.json`, dan grafik PNG ke [`hasil/`](./hasil/). File bobot `.pt` tidak di-*commit*.
 5. *Screening* opsional dan lebih murah: set `CONFIG["seeds"] = [0, 1]` untuk uji awal sebelum 5 *seed* penuh. Hasil *screening* **jangan** dipakai sebagai klaim akhir — keputusan memakai `dev`, pelaporan memakai `test` 5 *seed*.
+
+### 2.1 Menjalankan di GPU kecil (4 GB) — prosedur yang dipakai repo ini
+
+1. **Env terpisah di luar repo** (agar `git status` bersih), mewarisi torch dari python global:
+   ```bash
+   python3 -m venv --system-site-packages "D:/deep learning course/.venv_jm_e4"
+   ".venv_jm_e4/Scripts/python.exe" -m pip install "numpy==1.26.4" "scikit-learn==1.3.2" "nltk==3.8.1"
+   ```
+   Ini memperbaiki ABI numpy global (1.21.5) yang membuat `scipy`/`sklearn`/`nltk` gagal diimpor di mesin ini.
+2. **`USE_TF=0` wajib** di mesin ini: `nlpaug` menarik `transformers.pipeline` yang memicu import TensorFlow global dan gagal (DLL). TensorFlow tidak dipakai eksperimen ini.
+3. Eksekusi notebook tanpa Jupyter: cell dijalankan apa adanya, `CONFIG["seeds"]` di-override, plus shim `display` dan pencatat `runner_val_log.csv` (kurva validasi tetap tersimpan bila run dihentikan oleh batas waktu).
+4. **Batas waktu**: jalankan dengan `timeout <detik>`; checkpoint terbaik (`model_seed<seed>_net{0,1}.pt`) dan `runner_val_log.csv` tetap ada di `OUTPUT_DIR`, sehingga seed yang terpotong masih bisa dievaluasi ke *test* secara terpisah — dengan catatan eksplisit bahwa itu run terpotong.
+5. **Kapasitas**: peak VRAM terukur **3,73 GiB** untuk `batch_size=8`, `max_length=255`, 2 jaringan + AdamW + gradient checkpointing. Varian **model EMA** (E3a/E3b) terukur **4,53 GiB** → tidak muat di GPU 4 GB.
 
 ---
 

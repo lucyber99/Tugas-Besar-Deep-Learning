@@ -11,8 +11,7 @@ Cara membaca:
 
 ---
 
-<<<<<<< HEAD
-## 11. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14
+## 12. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14
 
 **File:** `eksperimen/E3/E3-a-stabilized.ipynb` (baru), `eksperimen/E3/E3-b-stabilized-retuned.ipynb` (baru), `eksperimen/E3/Hasil-E3-a-stabilized/.gitkeep`, `eksperimen/E3/Hasil-E3-b-stabilized-retuned/.gitkeep`, `HOW_TO_RUN_KAGGLE_E3A.md` (baru), `PLAN_ANDRYANO.md`, `README.md`, `LOG.md`  
 **Penanggung jawab:** Andryano (`E3`)  
@@ -37,7 +36,7 @@ Cara membaca:
 
 ---
 
-## 10. Eksperimen E3-lite (Retune `CONFIG` Saja) di RTX 5060 Ti — 2026-12-14
+## 11. Eksperimen E3-lite (Retune `CONFIG` Saja) di RTX 5060 Ti — 2026-12-14
 
 **File:** `eksperimen/E3/E3-lite-config-retune.ipynb` (baru), `eksperimen/E3/JointMatch_TubesDL/results/E3-lite-config-retune/*` (lokal, *gitignored*), W&B group `E3-lite-config-retune`, `README.md`, `LOG.md`  
 **Penanggung jawab:** Andryano (`E3`)  
@@ -56,8 +55,10 @@ Cara membaca:
 - **Seed 1 (terburuk) pulih `84,86% → 85,91%`** (`+1,05%`) dan best step bergeser `150 → 1100`, menunjukkan `early_stop_tolerance=20` memberi kesempatan recovery.
 - **Business `78,96% → 82,66%`** (`+3,70%`), tetapi **Sci/Tech `85,82% → 83,92%`** (`−1,90%`); World `+0,36%`, Sports `+0,06%`.
 - Terhadap paper (`87,68%` / `87,64%`): capaian **`99,77%` / `99,83%`** → status **TERCAPAI** (ambang `≥95%`), tetapi **belum mencapai target internal `≥88%`**. Sesuai *decision tree* `PLAN_ANDRYANO.md` (§8.4), hasil ini menjadi baseline baru untuk lanjut ke **E3a/E3b**.
-- Catatan: artefak hasil masih berada di folder output lokal `.../JointMatch_TubesDL/results/E3-lite-config-retune/` (di-*ignore* Git); penyalinan ke `eksperimen/E3/Hasil-E3-lite-config-retune/` belum dilakukan.
-=======
+- Artefak hasil sudah disalin dari folder output lokal `.../JointMatch_TubesDL/results/E3-lite-config-retune/` ke `eksperimen/E3/Hasil-E3-lite-config-retune/` (12 file: 7 CSV, 1 JSON, 4 PNG; checksum identik); file checkpoint `.pt` tidak disalin.
+
+---
+
 ## 10. Eksperimen E5: Label Smoothing pada Unsupervised Consistency Loss — 2026-12-14
 
 **File:** `eksperimen/E5/E5.ipynb` (`Cell 0, 3, 10, 13`), `eksperimen/E5/hasil/*`, `eksperimen/E5/README.md`, `README.md`  
@@ -72,7 +73,6 @@ Cara membaca:
 - **Test Accuracy:** **`87,61% ± 0,49%`** (**`+0,68%`** vs Baseline `86,93% ± 1,08%`, std menyusut `−0,59%`, capaian **`99,92%`** dari paper `87,68%`).
 - **Test Macro-F1:** **`87,59% ± 0,51%`** (**`+0,68%`** vs Baseline `86,91% ± 1,07%`, std menyusut `−0,56%`, capaian **`99,95%`** dari paper `87,64%`).
 - **Per Kelas & Seed:** Menang di **4/5 seed** (Seed 1 melonjak `84,86% → 88,37%`, `+3,51%`; Seed 4 mencapai `87,78%`), akurasi kelas *Business* naik dari `79,0%` menjadi **`81,4%` (`+2,4%`)**, dan kesalahan *Business → Sci/Tech* turun dari `17%` menjadi `15%`.
->>>>>>> 6d6992c6ec36dd393e540a124514d2ba9bfe7b51
 
 ---
 

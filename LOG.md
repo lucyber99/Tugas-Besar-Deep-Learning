@@ -11,6 +11,22 @@ Cara membaca:
 
 ---
 
+## 14. Pembaruan Laporan IEEE Bab I (Latar Belakang, Rumusan Masalah, Tujuan) & Sitasi — 2026-12-14
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `LOG.md`  
+**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)  
+**Jenis:** penyusunan dokumen laporan teknis IEEE & kompilasi PDF
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `docs/laporan/main.tex` masih berisi *placeholder* 1 baris pada Bab I (`Latar Belakang`, `Rumusan Masalah`, `Tujuan`) dan belum memuat pengaturan *justify* eksplisit untuk teks 2 kolom | Mengisi penuh subbab `A. Latar Belakang` (4 paragraf: konteks SSTC, mekanisme JointMatch, ringkasan reproduksi baseline AG News, dan ikhtisar varian E1, E2, E3, E5), memisahkan `B. Rumusan Masalah` dan `C. Tujuan` (masing-masing 2 poin bernomor), serta menambahkan `\usepackage{ragged2e}`, `\usepackage{microtype}`, `\emergencystretch=1.5em`, dan `\justifying` (judul `\subsection` tetap gaya standar `IEEEtran` tidak *bold*) | Menyusun Bab I laporan teknis sesuai format IEEE 4–6 halaman dengan perataan teks rapi |
+| `docs/laporan/references.bib` hanya memuat 2 referensi (`zou2023jointmatch`, `zhang2015agnews`) | Melengkapi daftar pustaka BibTeX menjadi 7 entri terverifikasi (`sohn2020fixmatch`, `wang2023freematch`, `arazo2020pseudo`, `zou2023jointmatch`, `chen2023softmatch`, `sosea2022aumst`, `zhang2015agnews`) | Menyelaraskan sitasi `[1]`–`[6]` pada Bab I dengan gaya `IEEEtran` |
+| `docs/laporan/main.pdf` versi template awal | Di-*compile* ulang via MiKTeX (`pdflatex → bibtex → pdflatex → pdflatex`) menjadi PDF terbaru (2 halaman, 95.393 bytes) tanpa *error* atau *undefined citation* | Memverifikasi tata letak, sitasi, dan kesiapan kompilasi laporan |
+
+**Dampak:** Bab I laporan IEEE beserta sitasi `[1]`–`[6]` selesai disusun dan terverifikasi ter-*compile* bersih ke `docs/laporan/main.pdf` (tidak mengubah kode eksperimen).
+
+---
+
 ## 13. Notebook Eksperimen E4 (Soft Thresholding ala SoftMatch) — 2026-12-14
 
 **File:** `eksperimen/E4/E4.ipynb` (Cell 0, 3, 10, 11, 13 + markdown Bagian 6–8; output dibersihkan), `eksperimen/E4/README.md` (baru), `README.md`, `PAPER_TO_CODE.md` (§8), `LOG.md`

@@ -13,7 +13,7 @@ Repositori ini berisi reimplementasi dan reproduksi metode **JointMatch** untuk 
 | 1 | Devina | 123140036 | E1 | Warm-up bobot unsupervised loss (`E1_unsupervised_loss_warmup`) |
 | 2 | Muhammad Rafiq Ridho | 123140197 | E2 | Bobot kontinu per-sampel berbasis confidence dan konsistensi temporal |
 | 3 | Andryano Shevchenko Limbong | 123140205 | E3 | Retune hyperparameter & stabilisasi training (`E3-lite-config-retune`, `E3-a-stabilized`, `E3-b-stabilized-retuned`) |
-| 4 | (isi) | (isi) | E4 | *Soft thresholding* ala SoftMatch pada unsupervised consistency loss (`E4_softmatch_soft_threshold`) |
+| 4 | Revolusi | 123140199 | E4 | *Soft thresholding* ala SoftMatch pada unsupervised consistency loss (`E4_softmatch_soft_threshold`) |
 | 5 | Bonifasius Ezra Mariano | 123140196 | E5 | Label smoothing ($\epsilon = 0{,}1$) pada unsupervised consistency loss (`E5_label_smoothing_consistency`) |
 
 ---

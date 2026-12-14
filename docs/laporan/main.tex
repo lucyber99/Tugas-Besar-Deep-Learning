@@ -14,6 +14,11 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{fancyhdr}
+\usepackage{ragged2e}
+\usepackage{microtype}
+
+% Memastikan seluruh isi bab & subbab rata kiri-kanan (justify) rapi pada layout 2 kolom
+\setlength{\emergencystretch}{1.5em}
 
 \hypersetup{
     colorlinks=true,
@@ -51,11 +56,11 @@
 % --- PENULIS & AFILIASI (Sesuai README.md & Institut Teknologi Sumatera) ---
 \author{
     \IEEEauthorblockN{
-        Anggota 1 - NIM\textsuperscript{1},
+        DEVINA KARTIKA - 123140036\textsuperscript{1},
         Muhammad Rafiq Ridho - 123140197\textsuperscript{2},
-        Anggota 3 - NIM\textsuperscript{3},\\
-        Anggota 4 - NIM\textsuperscript{4},
-        Anggota 5 - NIM\textsuperscript{5}
+        Bonifasius Ezra Mariano - 123140196\textsuperscript{3},\\
+        Revolusi Al Ghifari - 123140199\textsuperscript{4},
+        ANDRYANO SHEVCHENKO LIMBONG - NI123140205\textsuperscript{5}
     }
     \IEEEauthorblockA{
         \textit{Program Studi Teknik Informatika}\\
@@ -68,6 +73,7 @@
 
 \maketitle
 \thispagestyle{ieeetemplate}
+\justifying
 
 % ============================================================================
 % ABSTRACT & KEYWORDS
@@ -87,10 +93,25 @@ JointMatch; semi-supervised; klasifikasi teks; AG News; BERT
 Pengantar masalah klasifikasi teks semi-supervised modern.
 
 \subsection{Latar Belakang}
-Keterbatasan data berlabel mendorong pembelajaran semi-supervised.
+Pembelajaran mendalam pada klasifikasi teks sangat bergantung pada ketersediaan data berlabel, sedangkan pelabelan manual memerlukan biaya dan waktu yang besar. Pembelajaran semi-terawasi mengurangi kebutuhan tersebut dengan memanfaatkan data tak berlabel dalam jumlah besar. Pendekatan yang populer memadukan \textit{pseudo-label} dengan regularisasi konsistensi. FixMatch, misalnya, memakai prediksi pada data beraugmentasi lemah sebagai label bagi versi beraugmentasi kuat dari data yang sama~\cite{sohn2020fixmatch}. Pendekatan ini bergantung pada \textit{threshold confidence} yang tetap sehingga mengabaikan perbedaan tingkat kesulitan antar kelas~\cite{wang2023freematch}, dan \textit{pseudo-label} yang salah dapat terakumulasi menjadi kesalahan yang makin besar selama pelatihan~\cite{arazo2020pseudo}.
 
-\subsection{Rumusan Masalah dan Tujuan}
-Mereproduksi baseline JointMatch lalu meningkatkan kinerjanya.
+JointMatch dirancang untuk mengatasi kedua masalah tersebut pada klasifikasi teks semi-terawasi~\cite{zou2023jointmatch}. \textit{Threshold} setiap kelas disesuaikan dengan status pembelajarannya, dua jaringan dengan inisialisasi berbeda saling memberikan \textit{pseudo-label}, dan data yang diprediksi berbeda oleh kedua jaringan diberi bobot lebih besar agar kedua jaringan tidak menjadi seragam~\cite{zou2023jointmatch}. Pada tiga \textit{benchmark}, JointMatch dilaporkan mengungguli metode pembanding terbaik rata-rata sebesar 5,13\% dan mencapai akurasi 87,68\% pada AG News dengan 10 label per kelas~\cite{zou2023jointmatch}.
+
+Tugas besar ini mereproduksi konfigurasi tersebut pada empat kelas dataset AG News, yaitu \textit{World}, \textit{Sports}, \textit{Business}, dan \textit{Sci/Tech}~\cite{zhang2015agnews}. \textit{Baseline} lokal mengikuti kode resmi penulis~\cite{zou2023jointmatch} dan menggunakan dua jaringan BERT dengan 40 berita latih berlabel serta 19.960 berita latih yang diperlakukan sebagai tak berlabel. Sebanyak 8.000 berita berlabel digunakan untuk validasi dan pemilihan model, sedangkan 7.600 data uji digunakan untuk mengukur akurasi dan Macro-F1. Pada lima \textit{seed}, \textit{baseline} lokal memperoleh akurasi 86,93\% dan Macro-F1 86,91\%, dengan simpangan baku masing-masing 1,08 dan 1,07 poin persentase.
+
+Variasi antar-\textit{seed} pada \textit{baseline} memotivasi pengujian beberapa modifikasi pada penggunaan \textit{pseudo-label} dan konfigurasi pelatihan. Eksperimen E1 menaikkan bobot \textit{loss} tak terawasi secara linear pada awal pelatihan (\textit{warm-up}). Eksperimen E2 menguji pembobotan kontinu per-sampel berdasarkan \textit{confidence} prediksi yang terinspirasi SoftMatch~\cite{chen2023softmatch} serta penambahan konsistensi dan \textit{margin} temporal yang terinspirasi dinamika pelatihan pelabelan semu~\cite{sosea2022aumst}. Eksperimen E3 menguji penalaan hiperparameter konservatif serta varian stabilisasi pelatihan. Eksperimen E5 menerapkan \textit{label smoothing} pada target \textit{loss} konsistensi tak terawasi. Setiap varian dievaluasi terhadap \textit{baseline} yang sepadan, termasuk \textit{baseline} L4 dengan tiga \textit{seed} yang sama untuk perbandingan berpasangan pada E2.
+
+\subsection{Rumusan Masalah}
+\begin{enumerate}
+    \item Seberapa dekat akurasi dan Macro-F1 hasil reproduksi \textit{baseline} JointMatch pada dataset AG News dengan 10 label latih per kelas terhadap hasil yang dilaporkan oleh Zou dan Caragea~\cite{zou2023jointmatch} pada skenario yang sama?
+    \item Bagaimana kinerja setiap varian modifikasi JointMatch kelompok kami (E1, E2, E3, dan E5) pada dataset AG News dengan 10 label latih per kelas, ditinjau dari akurasi, Macro-F1, dan variasi hasil antar-\textit{seed} pada lingkungan komputasi masing-masing?
+\end{enumerate}
+
+\subsection{Tujuan}
+\begin{enumerate}
+    \item Mereproduksi \textit{baseline} JointMatch pada dataset AG News dengan 10 label latih per kelas serta mengukur selisih akurasi dan Macro-F1 terhadap hasil yang dilaporkan oleh Zou dan Caragea~\cite{zou2023jointmatch} pada skenario yang sama.
+    \item Mengevaluasi kinerja setiap varian modifikasi JointMatch kelompok kami (E1, E2, E3, dan E5) secara individual berdasarkan akurasi, Macro-F1, dan variasi hasil antar-\textit{seed} pada lingkungan komputasi masing-masing, serta mengukur selisih kinerja varian terhadap \textit{baseline} yang memiliki lingkungan komputasi, pembagian data, dan \textit{seed} yang sama apabila tersedia.
+\end{enumerate}
 
 % ============================================================================
 % II. RELATED WORK

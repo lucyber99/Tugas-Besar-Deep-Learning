@@ -172,38 +172,55 @@ Kinerja setiap varian dilaporkan pada lingkungan komputasinya masing-masing. Sel
 % IV. EXPERIMENTS AND RESULTS
 % ============================================================================
 \section{Experiments and Results}
-Penyajian protokol evaluasi dan hasil pengujian.
 
 \subsection{Protokol Evaluasi}
-Evaluasi menggunakan metrik akurasi dan Macro-F1.
+Evaluasi dilakukan pada 7.600 sampel uji AG News dengan skenario 10 contoh latih berlabel per kelas. Model untuk setiap \textit{seed} dipilih berdasarkan akurasi terbaik pada 8.000 data validasi, lalu diuji menggunakan dua metrik utama, yaitu akurasi dan Macro-F1. Akurasi mengukur proporsi prediksi benar secara keseluruhan, sedangkan Macro-F1 menghitung rata-rata skor F1 dari keempat kelas dengan bobot setara.
+
+Hasil dilaporkan sebagai rata-rata dan simpangan baku populasi antar-\textit{seed}. Reproduksi \textit{baseline} utama menggunakan lima \textit{seed} (0 sampai 4) pada Google Colab NVIDIA L4. Untuk E2a dan E2b, evaluasi mengikuti protokol perbandingan berpasangan pada lingkungan komputasi yang identik (Google Colab NVIDIA L4) menggunakan tiga \textit{seed} yang sama, yaitu 0, 1, dan 2. Karena variasi numerik perangkat keras dapat memengaruhi seleksi \textit{pseudo-label} awal pada skenario \textit{low-shot}, selisih kausal terhadap \textit{baseline} ditafsirkan secara ketat ketika lingkungan GPU, pembagian data, dan \textit{seed} sepadan, sedangkan varian pada GPU berbeda dilaporkan sebagai capaian di lingkungan komputasinya masing-masing.
 
 \subsection{Hasil Baseline dan Eksperimen}
-Perbandingan skor baseline terhadap eksperimen modifikasi.
+Tabel~\ref{tab:hasil} menyajikan ringkasan hasil reproduksi JointMatch beserta seluruh eksperimen modifikasi yang tercatat pada repositori. Tanda ``---'' menandai varian yang belum selesai dijalankan hingga penyusunan laporan. Untuk menganalisis pola kesalahan antarkelas, Fig.~\ref{fig:confmat} menampilkan matriks konfusi ternormalisasi dari \textit{baseline} reproduksi pada data uji AG News.
 
-\begin{table}[htbp]
-    \caption{Contoh Format Tabel Hasil Eksperimen}
+\begin{table*}[htbp]
+    \caption{Hasil Pengujian JointMatch dan Varian Modifikasi pada Data Uji AG News (10 Label per Kelas)}
     \label{tab:hasil}
     \centering
-    \begin{tabular}{lcc}
+    \begin{tabular}{llccc}
         \toprule
-        \textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} \\
+        \textbf{Model / Konfigurasi} & \textbf{Lingkungan GPU} & \textbf{Seed} & \textbf{Akurasi (\%)} & \textbf{Macro-F1 (\%)} \\
         \midrule
-        Paper JointMatch~\cite{zou2023jointmatch} & 87.68 $\pm$ 0.50 & 87.64 $\pm$ 0.50 \\
-        Baseline Reproduksi & 86.93 $\pm$ 1.08 & 86.91 $\pm$ 1.07 \\
-        Eksperimen Modifikasi & 87.98 $\pm$ 0.34 & 87.95 $\pm$ 0.36 \\
+        JointMatch pada paper~\cite{zou2023jointmatch} & RTX A5000 & 5 & 87,68 $\pm$ 0,50 & 87,64 $\pm$ 0,50 \\
+        Baseline reproduksi utama & Colab NVIDIA L4 & 5 & 86,93 $\pm$ 1,08 & 86,91 $\pm$ 1,07 \\
+        E1 --- \textit{Warm-up} bobot \textit{loss} tak terawasi & --- & --- & --- & --- \\
+        \midrule
+        Baseline pembanding E2 (3 \textit{seed}: 0, 1, 2) & Colab NVIDIA L4 & 3 & 86,56 $\pm$ 1,26 & 86,56 $\pm$ 1,25 \\
+        E2a --- Pembobotan berbasis keyakinan & Colab NVIDIA L4 & 3 & 86,89 $\pm$ 0,96 & 86,85 $\pm$ 0,98 \\
+        E2b --- Pembobotan dengan konsistensi temporal & Colab NVIDIA L4 & 3 & \textbf{88,20 $\pm$ 0,31} & \textbf{88,19 $\pm$ 0,32} \\
+        \midrule
+        E3-lite --- Penalaan konfigurasi & RTX 5060 Ti & 5 & 87,48 $\pm$ 0,91 & 87,49 $\pm$ 0,89 \\
+        E3a --- Stabilisasi pelatihan & --- & --- & --- & --- \\
+        E3b --- Stabilisasi dan penalaan & --- & --- & --- & --- \\
+        E4 --- \textit{Soft thresholding} & --- & --- & --- & --- \\
+        E5 --- \textit{Label smoothing} ($\epsilon = 0{,}1$) & Kaggle GPU & 5 & 87,61 $\pm$ 0,49 & 87,59 $\pm$ 0,51 \\
         \bottomrule
     \end{tabular}
-\end{table}
+    \\[0.4em]
+    {\footnotesize Catatan: tanda ``---'' menunjukkan eksperimen belum selesai dijalankan hingga penyusunan laporan.}
+\end{table*}
 
 \begin{figure}[htbp]
     \centering
-    \fbox{\parbox{0.85\columnwidth}{\centering\vspace{1.2cm}\textit{[Placeholder Gambar / Grafik Eksperimen]}\vspace{1.2cm}}}
-    \caption{Contoh format keterangan gambar pada template.}
-    \label{fig:contoh}
+    \includegraphics[width=0.88\columnwidth]{figures/confmat_norm.png}
+    \caption{Matriks konfusi ternormalisasi \textit{baseline} reproduksi JointMatch (5 \textit{seed}, Colab L4) pada data uji AG News.}
+    \label{fig:confmat}
 \end{figure}
 
 \subsection{Analisis dan Pembahasan}
-Analisis peningkatan performa serta penurunan variansi.
+\textit{Baseline} reproduksi utama memperoleh akurasi 86,93\% dan Macro-F1 86,91\%, atau mencapai 99,14\% (akurasi) dan 99,16\% (Macro-F1) dari angka paper rujukan~\cite{zou2023jointmatch}, sehingga melampaui ambang kelulusan reproduksi ($\ge 95\%$). Selisih rata-rata hanya sebesar 0,75 poin persentase pada akurasi dan 0,73 poin persentase pada Macro-F1, dengan simpangan baku lebih lebar ($\pm 1,08\%$ dibanding $\pm 0,50\%$) karena rentang akurasi antar-\textit{seed} berkisar antara 84,86\% (\textit{seed} 1) hingga 87,88\% (\textit{seed} 2). Berdasarkan Fig.~\ref{fig:confmat}, kelas \textit{Sports} paling mudah diklasifikasikan (rata-rata 97,1\%), sedangkan kelas \textit{Business} menjadi titik terlemah (79,0\%) karena sering tumpang tindih dengan \textit{Sci/Tech} (17\%) dan \textit{World} (4\%).
+
+Pada perbandingan berpasangan di lingkungan yang identik (Google Colab NVIDIA L4, tiga \textit{seed} yang sama), E2a mencatat kenaikan ringan sebesar +0,32 poin persentase terhadap \textit{baseline} tiga \textit{seed}, sedangkan E2b menghasilkan peningkatan yang jauh lebih besar, yaitu +1,64 poin persentase pada akurasi (88,20\%) dan +1,63 poin persentase pada Macro-F1 (88,19\%). Simpangan baku akurasi menyempit tajam dari 1,26 menjadi 0,31 poin persentase, dan E2b mengungguli \textit{baseline} pada ketiga \textit{seed} dengan kenaikan terbesar pada \textit{seed} 1 sebesar +3,77 poin persentase serta kenaikan akurasi kelas \textit{Business} sebesar +3,67 poin persentase (menjadi 82,27\%). Karena dijalankan pada \textit{runtime} GPU, pembagian data, dan \textit{seed} yang persis sama, hasil ini memberikan bukti kuat mengenai efektivitas pembobotan berbasis konsistensi temporal.
+
+Sementara itu, E3-lite memperoleh akurasi 87,48 $\pm$ 0,91\% (Macro-F1 87,49 $\pm$ 0,89\%) pada RTX 5060 Ti dan E5 memperoleh akurasi 87,61 $\pm$ 0,49\% (Macro-F1 87,59 $\pm$ 0,51\%) pada Kaggle GPU. Keduanya melampaui rata-rata \textit{baseline} utama dengan variansi lebih kecil, khususnya E5 yang meredam simpangan baku hingga $\pm 0,49\%$ dan menaikkan akurasi kelas \textit{Business} menjadi 81,4\%. Meskipun demikian, karena E3-lite dan E5 dijalankan pada perangkat keras berbeda dari \textit{baseline} Colab L4, pemeringkatan mutlak antarvarian lintas GPU perlu dimaknai secara hati-hati dan direkomendasikan untuk diverifikasi pada satu lingkungan GPU seragam. Adapun E1, E3a, E3b, dan E4 belum memiliki hasil akhir sehingga dampaknya belum dapat disimpulkan.
 
 % ============================================================================
 % V. CONCLUSION

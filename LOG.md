@@ -11,6 +11,28 @@ Cara membaca:
 
 ---
 
+## 19. Screening E3-b (2 Seed) — Class Collapse Seed 1 — 2026-12-14
+
+**File:** `eksperimen/E3/E3-b-stabilized-retuned.ipynb`, `eksperimen/E3/JointMatch_TubesDL/results/E3-b-stabilized-retuned/*` (lokal), `eksperimen/E3/Hasil-E3-b-stabilized-retuned/*` (CSV/JSON/PNG), `eksperimen/E3/README.md`, `README.md`, `LOG.md`  
+**Penanggung jawab:** Andryano (`E3`)  
+**Jenis:** eksperimen (`E3-b-stabilized-retuned`, screening 2 seed) & perbaikan memori/W&B
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| E3-b sudah diimplementasikan, tetapi belum punya hasil dan masih berisiko OOM di GPU 8 GB | `EMA.apply_shadow()`/`restore()` memakai swap referensi tanpa `backup` clone; `EMA.update()` in-place; checkpoint disimpan lewat CPU; gradien dibebaskan sebelum dev/test eval; eval batch size `8` | Menghindari OOM saat evaluasi dan menjaga training tetap berjalan |
+| Cell W&B menolak `run_stage="screening"` | Screening diarahkan ke group terpisah `E3-b-stabilized-retuned-screening` (run `...-screening-seed0/1` + aggregate); group final tetap untuk 5 seed | Menyimpan bukti screening tanpa mencampurnya dengan hasil final |
+| E3-b belum punya angka | Menjalankan screening seed `[0, 1]`; 9 artefak disalin ke `eksperimen/E3/Hasil-E3-b-stabilized-retuned/` | Menyediakan bukti awal dan bahan analisis |
+| `eksperimen/E3/README.md` masih template | Diisi ringkasan varian E3-lite/E3a/E3b, hasil E3-lite & screening E3-b, analisis class collapse Seed 1, cara menjalankan, dan keterbatasan | Dokumentasi eksperimen sesuai kondisi terbaru |
+
+**Dampak (screening 2 seed `[0,1]`, RTX 5060 Ti):**
+- **Accuracy `83,50% ± 4,33%`**, **Macro-F1 `83,72% ± 4,13%`**; mean dev Acc `83,72% ± 4,17%`.
+- Per seed: Seed 0 test `87,83%`/`87,85%` (best step 675); Seed 1 test `79,17%`/`79,59%` (best step 100).
+- **Seed 1 class collapse:** `cw_avg_prob` menjadi `[0,006, 0,008, 0,008, 0,977]` di step 100 (97,7% Sci/Tech); pseudo-label accuracy `83,7%` (step 75) → `69,6%` (step 100) → `24,3%` (step 125); dev turun `66,9%` (step 125) lalu `40,6%` (step 600).
+- Gate dev E3-b (`E3-lite dev mean 87,52% + 0,2 = 87,72%`) tidak lulus; **full 5 seed tidak dijalankan**.
+- E3a belum dijalankan. Kandidat perbaikan: matikan/shorten warmup, kembalikan `psl_threshold_h=0,98`, atau turunkan `ul_ratio=10`; uji satu perubahan per screening.
+
+---
+
 ## 18. Pembaruan Laporan IEEE Bab V (Conclusion) — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  
@@ -119,6 +141,8 @@ Cara membaca:
 ---
 
 ## 12. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14
+
+> **Update:** hasil screening E3-b ada di entri #19 (2026-12-14).
 
 **File:** `eksperimen/E3/E3-a-stabilized.ipynb` (baru), `eksperimen/E3/E3-b-stabilized-retuned.ipynb` (baru), `eksperimen/E3/Hasil-E3-a-stabilized/.gitkeep`, `eksperimen/E3/Hasil-E3-b-stabilized-retuned/.gitkeep`, `HOW_TO_RUN_KAGGLE_E3A.md` (baru), `PLAN_ANDRYANO.md`, `README.md`, `LOG.md`  
 **Penanggung jawab:** Andryano (`E3`)  
@@ -284,6 +308,7 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Eksperimen E3-b (screening) | 2 seed: Acc `83,50 ± 4,33%`, F1 `83,72 ± 4,13%`; Seed 1 collapse ke Sci/Tech (test `79,17%`); mean dev `83,72%` < gate `87,72%`; full 5 seed tidak dijalankan |
 | 2026-12-14 | Laporan LaTeX (Bab V) | Isi Bab V *Conclusion* di `docs/laporan/main.tex` (ringkasan reproduksi *baseline*, E2b berpasangan L4, capaian E3-lite/E5, dan pekerjaan lanjutan) serta compile ulang `docs/laporan/main.pdf` (5 halaman, 298.158 bytes) |
 | 2026-12-14 | Laporan LaTeX (Bab III) | Isi Bab III *Methodology* (`Dataset dan Pra-pemrosesan`, `Arsitektur dan Reproduksi Baseline`, `Rancangan Eksperimen Modifikasi` E1–E5) di `docs/laporan/main.tex` dan compile ulang `docs/laporan/main.pdf` (4 halaman, 188.659 bytes) |
 | 2026-12-14 | Laporan LaTeX (Bab II) | Isi Bab II *Related Work* (`Semi-Supervised Text Classification` & `Metode JointMatch`) di `docs/laporan/main.tex`, tambah `duarte2023review`, `chen2022sat`, `yang2023protos2` di `docs/laporan/references.bib`, dan compile ulang `docs/laporan/main.pdf` (3 halaman, 102.064 bytes) |

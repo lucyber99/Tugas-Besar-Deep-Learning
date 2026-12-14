@@ -11,6 +11,22 @@ Cara membaca:
 
 ---
 
+## 17. Pembaruan Laporan IEEE Bab IV (Experiments and Results) & Gambar Matriks Konfusi — 2026-12-14
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/figures/confmat_norm.png` (baru), `docs/laporan/main.pdf`, `LOG.md`  
+**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)  
+**Jenis:** penyusunan dokumen laporan teknis IEEE & kompilasi PDF
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `docs/laporan/main.tex` masih berisi *placeholder* pada Bab IV (`Protokol Evaluasi`, `Hasil Baseline dan Eksperimen`, `Analisis dan Pembahasan`), tabel contoh 3 baris, serta kotak *placeholder* gambar | Mengisi penuh Bab IV: `A. Protokol Evaluasi` (metrik akurasi & Macro-F1, protokol berpasangan Colab L4 3 *seed* untuk E2, serta transparansi perbedaan lingkungan GPU), `B. Hasil Baseline dan Eksperimen` dengan `Table I` 2-kolom lengkap (`Lingkungan GPU`, `Seed`, `Akurasi`, `Macro-F1` untuk paper, baseline, E1–E5, memakai tanda `---` untuk varian belum selesai) dan `Fig. 1` (`figures/confmat_norm.png`), serta `C. Analisis dan Pembahasan` (capaian baseline `99,14%` / `99,16%` $\ge 95\%$, analisis kelas *Sports* vs *Business* pada `Fig. 1`, hasil kausal berpasangan E2a/E2b pada L4, serta interpretasi lintas-GPU E3-lite & E5) | Melengkapi Bab IV laporan teknis secara akurat, transparan terhadap perbedaan perangkat keras, dan sesuai standar IEEE |
+| `docs/laporan/figures/` kosong (`.gitkeep`) | Menyalin `eksperimen/E2/hasil/baseline_L4/confmat_norm.png` ke `docs/laporan/figures/confmat_norm.png` | Menyediakan gambar matriks konfusi ternormalisasi *baseline* agar `main.tex` mandiri saat di-*compile* |
+| `docs/laporan/main.pdf` versi setelah Bab III (4 halaman, 188.659 bytes) | Di-*compile* ulang via MiKTeX (`pdflatex → bibtex → pdflatex → pdflatex`) menjadi PDF terbaru (**5 halaman**, 296.810 bytes) tanpa *error* | Memverifikasi tata letak tabel 2-kolom, gambar, sitasi, dan batas 4–6 halaman IEEE |
+
+**Dampak:** Bab IV (*Experiments and Results*) selesai disusun dan terverifikasi ter-*compile* bersih ke `docs/laporan/main.pdf` (5 halaman; tidak mengubah kode eksperimen).
+
+---
+
 ## 16. Pembaruan Laporan IEEE Bab III (Methodology) — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  

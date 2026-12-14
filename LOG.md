@@ -11,6 +11,35 @@ Cara membaca:
 
 ---
 
+## 13. Notebook Eksperimen E4 (Soft Thresholding ala SoftMatch) — 2026-12-14
+
+**File:** `eksperimen/E4/E4.ipynb` (Cell 0, 3, 10, 11, 13 + markdown Bagian 6–8; output dibersihkan), `eksperimen/E4/README.md` (baru), `README.md`, `PAPER_TO_CODE.md` (§8), `LOG.md`
+**Penanggung jawab:** E4 (nama/NIM belum diisi di `README.md`)
+**Jenis:** implementasi notebook eksperimen baru (belum ada training)
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `eksperimen/E4/E4.ipynb` masih salinan mentah baseline dengan 26 cell penuh *output* dan `CONFIG["exp_name"] = "baseline_jointmatch_agnews"` | Notebook E4 dengan `CONFIG["exp_name"] = "E4_softmatch_soft_threshold"`, seluruh *output* dibersihkan, dan konfigurasi baru `soft_threshold = True`, `softmatch_sigma = 0,10`, `soft_loss_normalize = True` + baris audit `[E4-SOFTMATCH]` di Cell 3 | Menyiapkan satu eksperimen modifikasi (*soft threshold* ala SoftMatch) dengan folder hasil terpisah `results/E4_softmatch_soft_threshold/`, mengikuti aturan "ubah satu hal saja" |
+| `u_psl_mask = max_probs.ge(tau * local_threshold[k])` dipakai sebagai *gate* biner pada `consistency_loss` (`loss * mask`) | Cell 11 menambah `compute_soft_threshold_weights` (bobot kontinu *truncated Gaussian* `w_b = exp(-(p_b - mu_k)^2 / (2 sigma^2))`, `mu_k = tau * local_threshold[k]`); Cell 10 menambah `consistency_loss_soft_weight` dengan agregasi `sum(loss * w) / sum(w)`; Cell 13 memilih jalur loss berdasarkan `config["soft_threshold"]` | Menerapkan gagasan inti SoftMatch: sampel di bawah *threshold* tidak lagi dipotong menjadi 0, melainkan diberi bobot kecil sehingga kuantitas pseudo-label naik tanpa menurunkan kualitas. Fungsi `consistency_loss` asli dibiarkan utuh agar baseline tetap reproducible dengan `soft_threshold = False` |
+| `select_peer_pseudo_label` mengembalikan `(pseudo_label, u_psl_mask)` | Mengembalikan `(pseudo_label, u_psl_mask, u_psl_weight)` dengan argumen opsional `u_psl_weights_nets` (default `None` → perilaku identik baseline) | Bobot kontinu harus berasal dari jaringan *peer* yang sama dengan pseudo-label & *hard mask*-nya (*cross-labeling*), sementara pemanggilan lama tetap kompatibel |
+| Statistik training hanya mencatat `psl_ratio` & `acc_psl` (dihitung dari *hard mask* `tau = 0,98`) | Menambah kolom `soft_weight_mean` (rata-rata bobot kontinu per titik validasi) di `training_statistics_seed*.csv`; `psl_ratio`/`acc_psl` **tetap** memakai *hard mask* | Menjaga angka kuantitas/kualitas pseudo-label *apple-to-apple* dengan baseline sekaligus menyediakan metrik baru untuk memantau efek *soft threshold* |
+| Belum ada dokumen rancangan, hasil, dan analisis E4 | `eksperimen/E4/README.md` diisi penuh: rancangan, rumus, tabel tiga peran *hard mask*, tabel nilai bobot untuk `sigma = 0,10`, dua keputusan desain (normalisasi massa bobot & pemilihan `sigma`), cara menjalankan, tabel hasil kosong, rencana analisis, dan keterbatasan | Mengisi slot E4 pada struktur repository dan menyiapkan kerangka pelaporan |
+| Tabel `PAPER_TO_CODE.md` §8 baris 4, tabel "Daftar Eksperimen" & "Hasil" di `README.md` masih `(isi)` untuk E4 | Diisi ringkasan E4 (kategori, perubahan, lokasi kode, hipotesis, status belum dijalankan) | Konsistensi lintas dokumen |
+
+**Catatan desain yang wajib dibaca sebelum menjalankan:**
+- `softmatch_sigma = 0,10` adalah **hyperparameter adaptasi**, bukan angka dari paper SoftMatch (di kode asli SoftMatch `sigma` bekerja pada probabilitas ternormalkan jumlah kelas). Sensitivitas `sigma` (0,02 / 0,05 / 0,10) dan saklar `soft_loss_normalize = False` (varian yang hanya mengganti *gate*, agregasi tetap dibagi `batch_size`) belum dieksperimenkan.
+- *Hard mask* **tetap dihitung** dan masih dipakai untuk (a) pembobotan `XOR`/`AND` pada `compute_disagreement_weights` dan (b) statistik pseudo-label; yang berubah hanya perannya sebagai *gate* pada `consistency_loss`.
+
+**Dampak:**
+- **Belum ada training E4**; belum ada angka Accuracy/Macro-F1 baru. Notebook berstatus siap dijalankan.
+- Validasi statis: notebook lolos parse JSON dan kompilasi seluruh cell Python kecuali Cell 2 (`!pip install …`, *magic* Colab yang memang tidak valid sebagai Python murni dan sudah ada di baseline); 0 *output* tersisa, 0 `execution_count`.
+- Validasi eksekusi (uji *smoke* CPU, `torch 2.6.0`, tanpa GPU): ketiga fungsi baru dieksekusi nyata pada tensor dummy `B = 8`, `C = 4` — (i) `compute_soft_threshold_weights` mengembalikan bentuk `(B,)` bernilai `(0, 1]`; (ii) `select_peer_pseudo_label` mengembalikan *peer* yang benar dan tetap memberi pseudo-label/mask sama bila bobot tidak diberikan; (iii) jalur `soft_threshold = False` **bit-identik baseline** (`0,249235`); (iv) `backward()` jalur soft mengalirkan gradien (`|grad| = 0,588`). Skrip uji ada di luar repository (scratch).
+- **Confound magnitudo loss terukur:** pada uji *smoke* (`B = 8`, hanya `2/8` sampel lolos *hard mask* `tau = 0,98`), agregasi `sum/sum(w)` menghasilkan loss **5,73×** lebih besar daripada baseline `mean/B`, sedangkan varian `soft_loss_normalize = False` hanya **1,35×**. Bila E4 menang, kedua varian **harus** dijalankan agar efek *soft weighting* terpisah dari efek besaran bobot loss (didokumentasikan di `eksperimen/E4/README.md` §1.4 dan header `E4.ipynb`).
+- Bobot `w_b` untuk `sigma = 0,10`, `mu = 0,98` dihitung dan dicatat di `eksperimen/E4/README.md` (mis. `p = 0,95 → w = 0,956` yang di baseline bernilai 0; `p = 0,80 → w = 0,198`).
+- Langkah berikutnya: jalankan *screening* (mis. seed `[0, 1]`) untuk melihat apakah `psl_ratio` dan akurasi naik, lalu 5 *seed* penuh dan salin CSV/PNG ke `eksperimen/E4/hasil/`.
+
+---
+
 ## 12. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14
 
 **File:** `eksperimen/E3/E3-a-stabilized.ipynb` (baru), `eksperimen/E3/E3-b-stabilized-retuned.ipynb` (baru), `eksperimen/E3/Hasil-E3-a-stabilized/.gitkeep`, `eksperimen/E3/Hasil-E3-b-stabilized-retuned/.gitkeep`, `HOW_TO_RUN_KAGGLE_E3A.md` (baru), `PLAN_ANDRYANO.md`, `README.md`, `LOG.md`  
@@ -177,6 +206,7 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Eksperimen E4 | Tambah notebook `eksperimen/E4/E4.ipynb` (Soft Thresholding ala SoftMatch: `compute_soft_threshold_weights` kontinu menggantikan *gate* hard mask `max_probs.ge(tau)`, agregasi `sum(loss*w)/sum(w)`, `sigma = 0,10`, `CONFIG["exp_name"] = "E4_softmatch_soft_threshold"`, kolom `soft_weight_mean`), bersihkan *output*; isi `eksperimen/E4/README.md`; lengkapi baris E4 di `README.md` dan `PAPER_TO_CODE.md` §8; belum ada training |
 | 2026-12-14 | Eksperimen E3 (`E3a`, `E3b`) | Tambah notebook `E3-a-stabilized` dan `E3-b-stabilized-retuned` dari E3-lite: model EMA terpisah, grad clip, LR warmup + cosine (E3b), screening/full + gate dev; tambah panduan Kaggle `HOW_TO_RUN_KAGGLE_E3A.md`; belum ada training, hasil menunggu |
 | 2026-12-14 | Eksperimen E3 (`E3-lite-config-retune`) | Config-only retune 5 seed di **RTX 5060 Ti**: Acc `87,48 ± 0,91%`, F1 `87,49 ± 0,89%` (`+0,55%`/`+0,58%` vs baseline, `std` menyempit); Seed 1 pulih `84,86% → 85,91%`; Business `+3,70%` tetapi Sci/Tech `−1,90%`; belum mencapai target internal `≥88%` |
 | 2026-12-14 | Baseline README | Tambah diagram `baseline/alur_reproduksi_baseline.jpg` dan sematkan di Bagian 5 `baseline/README.md` |

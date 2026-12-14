@@ -11,6 +11,24 @@ Cara membaca:
 
 ---
 
+## 20. Screening E3-a (2 Seed) — Stabilized JointMatch (Lulus Gate) — 2026-12-14
+
+**File:** `eksperimen/E3/E3-a-stabilized.ipynb`, `eksperimen/E3/Hasil-E3-a-stabilized/*` (CSV/JSON/PNG), `eksperimen/E3/README.md`, `LOG.md`  
+**Penanggung jawab:** Andryano (`E3`)  
+**Jenis:** eksperimen (`E3-a-stabilized`, screening 2 seed) & ekstraksi artefak hasil
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| E3-a-stabilized sudah dijalankan di Kaggle (Tesla T4) untuk screening seed `[0, 1]`, tetapi artefak hasil belum ada di `eksperimen/E3/Hasil-E3-a-stabilized/` | Mengekstrak 4 grafik PNG (`learning_curves.png`, `pseudo_label_quantity_quality.png`, `classwise_pseudo_labels.png`, `confmat_norm.png`), `config_used.json`, `summary_per_seed.csv`, `summary_avgrun.csv`, serta `training_statistics_seed0.csv` & `training_statistics_seed1.csv` dari output notebook ke `eksperimen/E3/Hasil-E3-a-stabilized/` | Menyediakan bukti hasil screening E3-a di repositori |
+| `eksperimen/E3/README.md` masih berupa template kosong | Mengisi rancangan eksperimen, hasil screening 2 seed E3-a-stabilized, daftar berkas di `Hasil-E3-a-stabilized/`, analisis, dan keterbatasan | Dokumentasi eksperimen sesuai kondisi terbaru |
+
+**Dampak (screening 2 seed `[0, 1]`, Kaggle Tesla T4):**
+- **Accuracy `88,15% ± 0,02%`**, **Macro-F1 `88,17% ± 0,02%`** (100,53% / 100,60% dari angka paper `87,68%` / `87,64%`); mean dev Acc `88,25% ± 0,01%`, mean dev F1 `88,27% ± 0,00%`.
+- Per seed: Seed 0 test `88,12%` / `88,15%` (best step 375, durasi 133,67 menit); Seed 1 test `88,17%` / `88,18%` (best step 375, durasi 131,99 menit).
+- Kedua seed stabil tanpa class collapse dan melampaui gate dev (`87,25%`).
+
+---
+
 ## 19. Screening E3-b (2 Seed) — Class Collapse Seed 1 — 2026-12-14
 
 **File:** `eksperimen/E3/E3-b-stabilized-retuned.ipynb`, `eksperimen/E3/JointMatch_TubesDL/results/E3-b-stabilized-retuned/*` (lokal), `eksperimen/E3/Hasil-E3-b-stabilized-retuned/*` (CSV/JSON/PNG), `eksperimen/E3/README.md`, `README.md`, `LOG.md`  

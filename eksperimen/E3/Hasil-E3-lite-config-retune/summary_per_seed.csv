@@ -1,0 +1,6 @@
+exp_name,seed,best_step,best_val_acc,test_acc,test_f1,duration_min,classwise_test_acc
+E3-lite-config-retune,0,225,88.31,88.32,88.29,42.46,"[0.864, 0.983, 0.822, 0.864]"
+E3-lite-config-retune,1,1100,85.96,85.91,85.95,92.71,"[0.846, 0.969, 0.792, 0.829]"
+E3-lite-config-retune,2,400,87.17,87.42,87.44,53.0,"[0.858, 0.974, 0.84, 0.825]"
+E3-lite-config-retune,3,500,87.5,87.28,87.32,58.31,"[0.858, 0.964, 0.839, 0.83]"
+E3-lite-config-retune,4,275,88.64,88.46,88.46,45.72,"[0.884, 0.966, 0.84, 0.848]"

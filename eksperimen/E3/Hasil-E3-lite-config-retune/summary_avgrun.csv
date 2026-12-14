@@ -1,0 +1,2 @@
+exp_name,dataset,n_labeled_per_class,num_runs,Mean_std_acc,Mean_std_f1,paper_acc,paper_f1,capaian_acc_pct,capaian_f1_pct,status
+E3-lite-config-retune,ag_news,10,5,87.48 ± 0.91,87.49 ± 0.89,87.68,87.64,99.77,99.83,TERCAPAI (>= 95% angka paper — Nilai komponen reproduksi maks 100%)

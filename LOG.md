@@ -11,6 +11,21 @@ Cara membaca:
 
 ---
 
+## 16. Pembaruan Laporan IEEE Bab III (Methodology) — 2026-12-14
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  
+**Penanggung jawab:** Devina Kartika (123140036)  
+**Jenis:** penyusunan dokumen laporan teknis IEEE & kompilasi PDF
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `docs/laporan/main.tex` masih berisi *placeholder* 1 baris pada Bab III (`Dataset dan Pra-pemrosesan`, `Arsitektur dan Reproduksi Baseline`, dan `Rancangan Eksperimen Modifikasi`) | Mengisi penuh subbab `A. Dataset dan Pra-pemrosesan` (2 paragraf: pembagian AG News 40 berlabel / 19.960 tak berlabel / 8.000 validasi / 7.600 uji, augmentasi sinonim & *back-translation*, panjang 255 token), `B. Arsitektur dan Reproduksi Baseline` (3 paragraf: 2× `bert-base-uncased`, *cross-labeling*, persamaan $\tau_t(c)$ dan $\mathcal{L}$, jadwal 1:10, XOR/AND 0,9/0,1, AdamW $10^{-5}$, *early stopping*, 5 *seed*), dan `C. Rancangan Eksperimen Modifikasi` (rancangan E1–E5 beserta protokol evaluasi per lingkungan komputasi), dengan sitasi terpetakan ke `references.bib` (`zou2023jointmatch`, `zhang2015agnews`, `chen2023softmatch`, `sosea2022aumst`) | Menyusun Bab III laporan teknis sesuai format `IEEEtran` |
+| `docs/laporan/main.pdf` versi setelah Bab II (3 halaman, 102.064 bytes) | Di-*compile* ulang via MiKTeX (`pdflatex → bibtex → pdflatex → pdflatex`) menjadi PDF terbaru (4 halaman, 188.659 bytes) tanpa *error* atau *undefined citation* | Memverifikasi tata letak persamaan, sitasi, dan hasil kompilasi laporan setelah penambahan Bab III |
+
+**Dampak:** Bab III (*Methodology*) selesai disusun dan terverifikasi ter-*compile* bersih ke `docs/laporan/main.pdf` (tidak mengubah kode eksperimen).
+
+---
+
 ## 15. Pembaruan Laporan IEEE Bab II (Related Work) & Sitasi — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `LOG.md`  
@@ -238,6 +253,7 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Laporan LaTeX (Bab III) | Isi Bab III *Methodology* (`Dataset dan Pra-pemrosesan`, `Arsitektur dan Reproduksi Baseline`, `Rancangan Eksperimen Modifikasi` E1–E5) di `docs/laporan/main.tex` dan compile ulang `docs/laporan/main.pdf` (4 halaman, 188.659 bytes) |
 | 2026-12-14 | Laporan LaTeX (Bab II) | Isi Bab II *Related Work* (`Semi-Supervised Text Classification` & `Metode JointMatch`) di `docs/laporan/main.tex`, tambah `duarte2023review`, `chen2022sat`, `yang2023protos2` di `docs/laporan/references.bib`, dan compile ulang `docs/laporan/main.pdf` (3 halaman, 102.064 bytes) |
 | 2026-12-14 | Eksperimen E4 | Tambah notebook `eksperimen/E4/E4.ipynb` (Soft Thresholding ala SoftMatch: `compute_soft_threshold_weights` kontinu menggantikan *gate* hard mask `max_probs.ge(tau)`, agregasi `sum(loss*w)/sum(w)`, `sigma = 0,10`, `CONFIG["exp_name"] = "E4_softmatch_soft_threshold"`, kolom `soft_weight_mean`), bersihkan *output*; isi `eksperimen/E4/README.md`; lengkapi baris E4 di `README.md` dan `PAPER_TO_CODE.md` §8; belum ada training |
 | 2026-12-14 | Eksperimen E3 (`E3a`, `E3b`) | Tambah notebook `E3-a-stabilized` dan `E3-b-stabilized-retuned` dari E3-lite: model EMA terpisah, grad clip, LR warmup + cosine (E3b), screening/full + gate dev; tambah panduan Kaggle `HOW_TO_RUN_KAGGLE_E3A.md`; belum ada training, hasil menunggu |

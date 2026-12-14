@@ -11,6 +11,21 @@ Cara membaca:
 
 ---
 
+## 18. Pembaruan Laporan IEEE Bab V (Conclusion) — 2026-12-14
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  
+**Penanggung jawab:** Devina Kartika (123140036)  
+**Jenis:** penyusunan dokumen laporan teknis IEEE & kompilasi PDF
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `docs/laporan/main.tex` masih berisi *placeholder* 1 baris pada Bab V (`\section{Conclusion}`) | Mengisi penuh Bab V dengan 3 paragraf: ringkasan reproduksi *baseline* (86,93 $\pm$ 1,08\% akurasi, 86,91 $\pm$ 1,07\% Macro-F1, melampaui ambang 95\% dari paper rujukan~\cite{zou2023jointmatch}), temuan utama E2b berpasangan di Colab NVIDIA L4 (88,20 $\pm$ 0,31\% akurasi, 88,19 $\pm$ 0,32\% Macro-F1, +1,64 poin persentase dengan `std` turun menjadi 0,31), serta capaian E3-lite/E5 dan rencana pekerjaan lanjutan (E1, E3a, E3b, E4, perluasan E2 ke 5 *seed*, serta protokol evaluasi seragam) | Melengkapi Bab V laporan teknis sesuai format `IEEEtran` |
+| `docs/laporan/main.pdf` versi setelah Bab IV (5 halaman, 296.810 bytes) | Di-*compile* ulang via MiKTeX (`pdflatex → bibtex → pdflatex → pdflatex`) menjadi PDF terbaru (5 halaman, 298.158 bytes) tanpa *error* atau *undefined citation* | Memverifikasi tata letak akhir Bab V dan kesiapan kompilasi laporan |
+
+**Dampak:** Bab V (*Conclusion*) selesai disusun dan terverifikasi ter-*compile* bersih ke `docs/laporan/main.pdf` (5 halaman; tidak mengubah kode eksperimen).
+
+---
+
 ## 17. Pembaruan Laporan IEEE Bab IV (Experiments and Results) & Gambar Matriks Konfusi — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/figures/confmat_norm.png` (baru), `docs/laporan/main.pdf`, `LOG.md`  
@@ -269,6 +284,7 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Laporan LaTeX (Bab V) | Isi Bab V *Conclusion* di `docs/laporan/main.tex` (ringkasan reproduksi *baseline*, E2b berpasangan L4, capaian E3-lite/E5, dan pekerjaan lanjutan) serta compile ulang `docs/laporan/main.pdf` (5 halaman, 298.158 bytes) |
 | 2026-12-14 | Laporan LaTeX (Bab III) | Isi Bab III *Methodology* (`Dataset dan Pra-pemrosesan`, `Arsitektur dan Reproduksi Baseline`, `Rancangan Eksperimen Modifikasi` E1–E5) di `docs/laporan/main.tex` dan compile ulang `docs/laporan/main.pdf` (4 halaman, 188.659 bytes) |
 | 2026-12-14 | Laporan LaTeX (Bab II) | Isi Bab II *Related Work* (`Semi-Supervised Text Classification` & `Metode JointMatch`) di `docs/laporan/main.tex`, tambah `duarte2023review`, `chen2022sat`, `yang2023protos2` di `docs/laporan/references.bib`, dan compile ulang `docs/laporan/main.pdf` (3 halaman, 102.064 bytes) |
 | 2026-12-14 | Eksperimen E4 | Tambah notebook `eksperimen/E4/E4.ipynb` (Soft Thresholding ala SoftMatch: `compute_soft_threshold_weights` kontinu menggantikan *gate* hard mask `max_probs.ge(tau)`, agregasi `sum(loss*w)/sum(w)`, `sigma = 0,10`, `CONFIG["exp_name"] = "E4_softmatch_soft_threshold"`, kolom `soft_weight_mean`), bersihkan *output*; isi `eksperimen/E4/README.md`; lengkapi baris E4 di `README.md` dan `PAPER_TO_CODE.md` §8; belum ada training |

@@ -226,7 +226,11 @@ Sementara itu, E3-lite memperoleh akurasi 87,48 $\pm$ 0,91\% (Macro-F1 87,49 $\p
 % V. CONCLUSION
 % ============================================================================
 \section{Conclusion}
-Ringkasan temuan utama dan saran lanjutan.
+Tugas besar ini berhasil mereproduksi JointMatch pada dataset AG News dengan 10 contoh latih berlabel per kelas. Pada lima \textit{seed}, \textit{baseline} reproduksi memperoleh akurasi 86,93 $\pm$ 1,08\% dan Macro-F1 86,91 $\pm$ 1,07\%. Rata-rata kedua metrik berada dalam selisih kurang dari satu poin persentase dari hasil paper rujukan~\cite{zou2023jointmatch} dan melampaui ambang capaian reproduksi sebesar 95\% dari skor rujukan.
+
+Pada perbandingan berpasangan di Google Colab NVIDIA L4, pembobotan dengan konsistensi temporal E2b memperoleh akurasi 88,20 $\pm$ 0,31\% dan Macro-F1 88,19 $\pm$ 0,32\%. Dibandingkan dengan \textit{baseline} pada tiga \textit{seed} yang sama, E2b meningkatkan akurasi sebesar 1,64 poin persentase dan Macro-F1 sebesar 1,63 poin persentase, sementara simpangan baku akurasi turun dari 1,26 menjadi 0,31 poin persentase. Hasil ini menunjukkan bahwa pembobotan dengan konsistensi temporal memberikan kinerja yang lebih baik dan variasi antar-\textit{seed} yang lebih kecil pada kondisi pengujian E2.
+
+E3-lite dan E5 masing-masing memperoleh akurasi 87,48\% pada RTX 5060 Ti dan 87,61\% pada Kaggle GPU. Kedua angka tersebut menggambarkan capaian pada lingkungan pengujian masing-masing. Pekerjaan lanjutan mencakup penyelesaian E1, E3a, E3b, dan E4, perluasan pengujian E2 menjadi lima \textit{seed}, serta pengujian setiap varian terhadap \textit{baseline} dengan perangkat, pembagian data, dan \textit{seed} yang sepadan. Dengan protokol tersebut, pengaruh setiap modifikasi terhadap akurasi, Macro-F1, dan variasi antar-\textit{seed} dapat dinilai dengan lebih konsisten.
 
 % ============================================================================
 % KOMPONEN TAMBAHAN (Heading 5 - Tanpa Nomor)

@@ -11,6 +11,40 @@ Cara membaca:
 
 ---
 
+## 22. Finalisasi Laporan IEEE (Email 5 Anggota, Abstract, Sinkronisasi E1/E3a/E3b, Hapus Baris Strip & Pernyataan) — 2026-12-14
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  
+**Penanggung jawab:** Devina Kartika (123140036)  
+**Jenis:** penyelarasan dokumen laporan teknis IEEE & kompilasi PDF
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| Blok penulis pada `docs/laporan/main.tex` hanya mencantumkan 1 alamat email (`muhammad.123140197@student.itera.ac.id`) | Melengkapi 5 alamat email anggota kelompok sesuai format `<nama_depan>.<nim>@student.itera.ac.id` | Menampilkan kontak seluruh penulis pada *header* makalah IEEE |
+| Bagian `Abstract` dan `Acknowledgment` masih berisi *placeholder*; Bab I, III, IV, dan V belum menyertakan hasil final E1 serta hasil penyaringan E3a/E3b | Mengisi penuh `Abstract` dan `Acknowledgment`, menghapus kalimat *placeholder* di bawah `\section{Introduction}`, memperbarui Bab I, III (`E1`, `E3`), IV (`Protokol Evaluasi`, `Table I`, `Analisis dan Pembahasan`), serta V (`Conclusion`) sesuai versi PDF terbaru | Menyelaraskan seluruh isi makalah dengan hasil eksperimen E1, E2, E3, dan E5 terbaru |
+| `Table I` memuat baris `E4` bertanda `---` beserta catatan kakinya, dan akhir dokumen masih memuat bagian `PERNYATAAN` | Menghapus baris `E4` yang bertanda `---` beserta catatan kaki di `Table I`, serta menghapus bagian `PERNYATAAN` di akhir `docs/laporan/main.tex` | Memastikan tabel hanya menampilkan eksperimen yang memiliki hasil uji dan merapikan bagian penutup makalah |
+| `docs/laporan/main.pdf` versi sebelum penyelarasan (5 halaman, 298.758 bytes) | Di-*compile* ulang via MiKTeX (`pdflatex → bibtex → pdflatex → pdflatex`) menjadi PDF terbaru (5 halaman, 304.280 bytes) tanpa *error* atau *undefined citation* | Memverifikasi tata letak akhir 5 halaman dan kompilasi bersih |
+
+**Dampak:** Seluruh isi laporan `docs/laporan/main.tex` telah selaras dan terverifikasi ter-*compile* bersih ke `docs/laporan/main.pdf` (5 halaman; tidak mengubah kode eksperimen).
+
+---
+
+## 21. Hasil Eksperimen E1 (5 Seed, Colab A100) & Ekstraksi Grafik — 2026-12-14
+
+**File:** `eksperimen/E1/E1.ipynb`, `eksperimen/E1/README.md`, `eksperimen/E1/hasil/learning_curves.png`, `eksperimen/E1/hasil/pseudo_label_quantity_quality.png`, `eksperimen/E1/hasil/classwise_pseudo_labels.png`, `eksperimen/E1/hasil/confmat_norm.png`  
+**Penanggung jawab:** Devina Kartika (123140036)  
+**Jenis:** dokumentasi hasil eksperimen E1 (5 seed penuh) & push ke GitHub (`a034796`)
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `eksperimen/E1/README.md` masih berstatus belum dijalankan dan `eksperimen/E1/hasil/` kosong (hanya `.gitkeep`) | Mengisi hasil 5 *seed* E1 pada `eksperimen/E1/README.md` (Test Accuracy `87,64% ± 0,50%`, Test Macro-F1 `87,64% ± 0,51%`, rincian per *seed*, analisis kelas, dan keterbatasan lintas-GPU), mengekstrak 4 grafik PNG dari output `E1.ipynb` ke `eksperimen/E1/hasil/`, serta mem-*push* commit `a034796` ke cabang `main` | Mendokumentasikan hasil penuh eksperimen E1 (*warm-up* bobot *unsupervised loss*) |
+
+**Dampak (5 Seed `[0..4]`, Google Colab NVIDIA A100-SXM4-40GB, total 91,06 menit):**
+- **Test Accuracy:** **`87,64% ± 0,50%`** (`+0,71%` vs baseline `86,93% ± 1,08%`, `std −0,58%`, capaian `99,96%` dari paper `87,68%`).
+- **Test Macro-F1:** **`87,64% ± 0,51%`** (`+0,73%` vs baseline `86,91% ± 1,07%`, `std −0,56%`, capaian `100,00%` dari paper `87,64%`).
+- **Per Seed & Kelas:** Seed 1 melonjak `84,86% → 88,25%` (`+3,39%`), dan rata-rata akurasi kelas *Business* naik dari `78,96%` menjadi `83,24%` (`+4,28%`).
+
+---
+
 ## 20. Screening E3-a (2 Seed) — Stabilized JointMatch (Lulus Gate) — 2026-12-14
 
 **File:** `eksperimen/E3/E3-a-stabilized.ipynb`, `eksperimen/E3/Hasil-E3-a-stabilized/*` (CSV/JSON/PNG), `eksperimen/E3/README.md`, `LOG.md`  
@@ -326,6 +360,8 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Laporan LaTeX (Finalisasi) | Lengkapi email 5 anggota, isi `Abstract` & `Acknowledgment`, selaraskan Bab I–V dengan hasil E1 & screening E3a/E3b, hapus baris `---` (E4) di `Table I` & bagian `PERNYATAAN`, lalu compile ulang `docs/laporan/main.pdf` (5 halaman, 304.280 bytes) |
+| 2026-12-14 | Eksperimen E1 | Isi hasil 5 *seed* E1 (Colab A100: Acc `87,64 ± 0,50%`, F1 `87,64 ± 0,51%`, Seed 1 `88,25%`) di `eksperimen/E1/README.md`, ekstrak 4 grafik PNG ke `eksperimen/E1/hasil/`, dan push `a034796` ke `main` |
 | 2026-12-14 | Eksperimen E3-b (screening) | 2 seed: Acc `83,50 ± 4,33%`, F1 `83,72 ± 4,13%`; Seed 1 collapse ke Sci/Tech (test `79,17%`); mean dev `83,72%` < gate `87,72%`; full 5 seed tidak dijalankan |
 | 2026-12-14 | Laporan LaTeX (Bab V) | Isi Bab V *Conclusion* di `docs/laporan/main.tex` (ringkasan reproduksi *baseline*, E2b berpasangan L4, capaian E3-lite/E5, dan pekerjaan lanjutan) serta compile ulang `docs/laporan/main.pdf` (5 halaman, 298.158 bytes) |
 | 2026-12-14 | Laporan LaTeX (Bab III) | Isi Bab III *Methodology* (`Dataset dan Pra-pemrosesan`, `Arsitektur dan Reproduksi Baseline`, `Rancangan Eksperimen Modifikasi` E1–E5) di `docs/laporan/main.tex` dan compile ulang `docs/laporan/main.pdf` (4 halaman, 188.659 bytes) |

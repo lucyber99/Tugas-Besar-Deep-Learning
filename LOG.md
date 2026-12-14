@@ -11,6 +11,22 @@ Cara membaca:
 
 ---
 
+## 15. Pembaruan Laporan IEEE Bab II (Related Work) & Sitasi — 2026-12-14
+
+**File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `LOG.md`  
+**Penanggung jawab:** Devina Kartika (123140036)  
+**Jenis:** penyusunan dokumen laporan teknis IEEE & kompilasi PDF
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `docs/laporan/main.tex` masih berisi *placeholder* 1 baris pada Bab II (`Semi-Supervised Text Classification` dan `Metode JointMatch`) | Mengisi penuh subbab `A. Semi-Supervised Text Classification` (3 paragraf: tinjauan pendekatan SSTC generatif/graf/*self-training*, *pseudo-labeling* & dinamika pelatihan/konsistensi, serta batas antarkelas & pembobotan kontinu menuju E2a/E2b/E4) dan `B. Metode JointMatch` (2 paragraf: mekanisme *cross-labeling* & *disagreement weighting* serta landasan eksperimen E1–E5 pada skenario AG News 10 label/kelas), dengan pemformatan istilah asing `\textit{...}` dan sitasi `~\cite{...}` | Menyusun Bab II laporan teknis sesuai format `IEEEtran` dan menghubungkan tinjauan pustaka dengan desain eksperimen |
+| `docs/laporan/references.bib` belum memuat rujukan Duarte & Berton (2023), SAT (Chen dkk., 2022), dan ProtoS2 (Yang dkk., 2023) | Menambahkan 3 entri BibTeX terverifikasi (`duarte2023review`, `chen2022sat`, `yang2023protos2`) melengkapi entri yang sudah ada (`zou2023jointmatch`, `sosea2022aumst`, `chen2023softmatch`) | Memenuhi kebutuhan sitasi Bab II sesuai gaya `IEEEtran` tanpa menyertakan tautan mentah di badan naskah |
+| `docs/laporan/main.pdf` versi setelah Bab I (2 halaman, 95.393 bytes) | Di-*compile* ulang via MiKTeX (`pdflatex → bibtex → pdflatex → pdflatex`) menjadi PDF terbaru (3 halaman, 102.064 bytes) tanpa *error* atau *undefined citation* | Memverifikasi tata letak, sitasi, dan hasil kompilasi laporan setelah penambahan Bab II |
+
+**Dampak:** Bab II (*Related Work*) beserta seluruh sitasi terkait selesai disusun dan terverifikasi ter-*compile* bersih ke `docs/laporan/main.pdf` (tidak mengubah kode eksperimen).
+
+---
+
 ## 14. Pembaruan Laporan IEEE Bab I (Latar Belakang, Rumusan Masalah, Tujuan) & Sitasi — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/references.bib`, `docs/laporan/main.pdf`, `LOG.md`  
@@ -222,6 +238,7 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Laporan LaTeX (Bab II) | Isi Bab II *Related Work* (`Semi-Supervised Text Classification` & `Metode JointMatch`) di `docs/laporan/main.tex`, tambah `duarte2023review`, `chen2022sat`, `yang2023protos2` di `docs/laporan/references.bib`, dan compile ulang `docs/laporan/main.pdf` (3 halaman, 102.064 bytes) |
 | 2026-12-14 | Eksperimen E4 | Tambah notebook `eksperimen/E4/E4.ipynb` (Soft Thresholding ala SoftMatch: `compute_soft_threshold_weights` kontinu menggantikan *gate* hard mask `max_probs.ge(tau)`, agregasi `sum(loss*w)/sum(w)`, `sigma = 0,10`, `CONFIG["exp_name"] = "E4_softmatch_soft_threshold"`, kolom `soft_weight_mean`), bersihkan *output*; isi `eksperimen/E4/README.md`; lengkapi baris E4 di `README.md` dan `PAPER_TO_CODE.md` §8; belum ada training |
 | 2026-12-14 | Eksperimen E3 (`E3a`, `E3b`) | Tambah notebook `E3-a-stabilized` dan `E3-b-stabilized-retuned` dari E3-lite: model EMA terpisah, grad clip, LR warmup + cosine (E3b), screening/full + gate dev; tambah panduan Kaggle `HOW_TO_RUN_KAGGLE_E3A.md`; belum ada training, hasil menunggu |
 | 2026-12-14 | Eksperimen E3 (`E3-lite-config-retune`) | Config-only retune 5 seed di **RTX 5060 Ti**: Acc `87,48 ± 0,91%`, F1 `87,49 ± 0,89%` (`+0,55%`/`+0,58%` vs baseline, `std` menyempit); Seed 1 pulih `84,86% → 85,91%`; Business `+3,70%` tetapi Sci/Tech `−1,90%`; belum mencapai target internal `≥88%` |

@@ -12,7 +12,7 @@ Repositori ini berisi reimplementasi dan reproduksi metode **JointMatch** untuk 
 | :---: | :--- | :--- | :---: | :--- |
 | 1 | Devina | 123140036 | E1 | Warm-up bobot unsupervised loss (`E1_unsupervised_loss_warmup`) |
 | 2 | Muhammad Rafiq Ridho | 123140197 | E2 | Bobot kontinu per-sampel berbasis confidence dan konsistensi temporal |
-| 3 | (isi) | (isi) | E3 | (isi keterangan eksperimen yang dilakukan) |
+| 3 | Andryano Shevchenko Limbong | 123140205 | E3 | Retune hyperparameter `CONFIG` (`E3-lite-config-retune`) |
 | 4 | (isi) | (isi) | E4 | (isi keterangan eksperimen yang dilakukan) |
 | 5 | Bonifasius Ezra Mariano | 123140196 | E5 | Label smoothing pada unsupervised consistency loss (`E5_label_smoothing_consistency`) |
 
@@ -93,7 +93,7 @@ Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota mengusulkan dan me
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | E1 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E2 | Pembobotan *Loss* | Bobot biner *mask* XOR/AND (`0,9` / `0,1`) | **E2a_L4:** bobot kontinu berbasis *confidence* aktual (*True Agreement* `0,15–0,30`, *True Disagreement* `0,30–0,90`); **E2b_L4:** + memori keandalan temporal per-sampel $R_t(\text{idx})$ (EMA *margin* & konsistensi kelas, $\beta = 0,80$) | Pada baseline L4, sampel *agreement* bersih hanya berbobot `0,1` sementara *XOR* ber-*confidence* rendah/fluktuatif langsung berbobot `0,9` (memicu *drop* Seed 1 `84,86%` & kelas *Business*); diharapkan Acc/F1 naik & `std` menyempit | Muhammad Rafiq Ridho | **Semua di Colab L4 (3 seed `[1,0,2]` vs Base L4 `86,56 ± 1,26%`):** **E2a_L4:** Acc `86,89 ± 0,96%` (`+0,32%`), F1 `86,85 ± 0,98%` (`+0,29%`), *Business* `79,70%` (`+1,10%`). **E2b_L4:** Acc **`88,20 ± 0,31%`** (**`+1,64%`**, `std −0,96%`), F1 **`88,19 ± 0,32%`** (**`+1,63%`**), *Business* **`82,27%`** (**`+3,67%`**), menang 3/3 seed atas Base & E2a. [Rincian](eksperimen/E2/README.md) |
-| E3 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E3 | Retune Hyperparameter | `lr = 1e-5`, `ul_ratio = 10`, `psl_threshold_h = 0,98`, `ema_momentum = 0,9`, `disagree_weight = 0,9`, `early_stop_tolerance = 10`; tanpa scheduler/model EMA/gradient clipping | **`E3-lite-config-retune`:** `lr = 8e-6`, `ul_ratio = 12`, `psl_threshold_h = 0,97`, `ema_momentum = 0,95`, `disagree_weight = 0,85`, `early_stop_tolerance = 20`; hanya `CONFIG` (Cell 3), kode `NetGroup`/loss tetap | Seed 1 runtuh (`84,86%`, best step 150) dan variansi tinggi (`±1,08%`); retune konservatif diharapkan menaikkan mean dan menstabilkan tanpa mengubah algoritma | Andryano | **5 seed `[0..4]`, RTX 5060 Ti:** Acc **`87,48 ± 0,91%`** (`+0,55%` vs baseline `86,93 ± 1,08%`, `std −0,17%`), F1 **`87,49 ± 0,89%`** (`+0,58%`), *Business* `82,66%` (`+3,70%`), *Sci/Tech* `83,92%` (`−1,90%`); menang 3/5 seed Accuracy (4/5 F1). Belum mencapai target internal `≥88%`. [Notebook](eksperimen/E3/E3-lite-config-retune.ipynb) |
 | E4 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E5 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 
@@ -117,6 +117,6 @@ Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed
 | E1 — (isi) | (isi) | (isi) | (isi) |
 | E2a_L4 — Confidence-Guided Soft Weighting (3 seed `[1,0,2]`, Colab L4) | 86,89% ± 0,96% | 86,85% ± 0,98% | Tercapai (accuracy 99,10%, Macro-F1 99,10%; +0,32% vs baseline L4 3-seed) |
 | E2b_L4 — Confidence + Temporal Consistency Weighting (3 seed `[1,0,2]`, Colab L4) | 88,20% ± 0,31% | 88,19% ± 0,32% | Tercapai (accuracy 100,60%, Macro-F1 100,63%; +1,64% vs baseline L4 3-seed) |
-| E3 — (isi) | (isi) | (isi) | (isi) |
+| E3-lite — Config Retune (5 seed `[0..4]`, RTX 5060 Ti) | 87,48% ± 0,91% | 87,49% ± 0,89% | Tercapai (accuracy 99,77%, Macro-F1 99,83%; +0,55% vs baseline; belum mencapai target internal ≥88%) |
 | E4 — (isi) | (isi) | (isi) | (isi) |
 | E5 — (isi) | (isi) | (isi) | (isi) |

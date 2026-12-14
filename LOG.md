@@ -11,6 +11,29 @@ Cara membaca:
 
 ---
 
+## 10. Eksperimen E3-lite (Retune `CONFIG` Saja) di RTX 5060 Ti — 2026-12-14
+
+**File:** `eksperimen/E3/E3-lite-config-retune.ipynb` (baru), `eksperimen/E3/JointMatch_TubesDL/results/E3-lite-config-retune/*` (lokal, *gitignored*), W&B group `E3-lite-config-retune`, `README.md`, `LOG.md`  
+**Penanggung jawab:** Andryano (`E3`)  
+**Jenis:** eksperimen (`E3-lite-config-retune`, *config-only retune*)
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `eksperimen/E3/E3.ipynb` masih salinan lama (masih `retain_graph=True`, tanpa `MEMORY-PATCH v4`) dan belum ada run E3 | Menambahkan `eksperimen/E3/E3-lite-config-retune.ipynb` yang diturunkan dari baseline terbaru (`MEMORY-PATCH v4`, `loss.backward()` tanpa `retain_graph`, gradient checkpointing per encoder layer) + satu cell W&B *post-hoc* di akhir notebook | Menjaga perbandingan *apple-to-apple* dengan baseline terbaru dan aman di GPU 8 GB; cell W&B membaca CSV/JSON/PNG sehingga tidak mengubah RNG/training |
+| `CONFIG` baseline: `lr=1e-5`, `ul_ratio=10`, `psl_threshold_h=0,98`, `ema_momentum=0,9`, `disagree_weight=0,9`, `early_stop_tolerance=10` | `CONFIG` E3-lite: `lr=8e-6`, `ul_ratio=12`, `psl_threshold_h=0,97`, `ema_momentum=0,95`, `disagree_weight=0,85`, `early_stop_tolerance=20`; `ema_mode=False`, `batch_size=8`, `weight_u_loss=1,0`, tanpa scheduler/gradient clipping tetap | Retune konservatif untuk menstabilkan Seed 1 dan menaikkan mean tanpa mengubah arsitektur, loss, split, atau seed |
+| Hasil E3 belum ada | Menjalankan 5 seed `[0, 1, 2, 3, 4]` di **NVIDIA RTX 5060 Ti 8 GB**; 12 artefak hasil (5 CSV statistik, 2 CSV ringkasan, `config_used.json`, 4 PNG) tersimpan di `.../results/E3-lite-config-retune/`; W&B mencatat 5 run seed + 1 run aggregate | Menyediakan bukti eksperimen dan tracking W&B; file bobot `.pt` tidak di-*commit* |
+
+**Dampak (5 Seed `[0..4]`, RTX 5060 Ti, total 292,2 menit):**
+- **Accuracy `87,48% ± 0,91%`**, **Macro-F1 `87,49% ± 0,89%`** (baseline repo `86,93% ± 1,08%` / `86,91% ± 1,07%`).
+  Selisih **`+0,55%` / `+0,58%`**, `std` menyempit **`−0,17%` / `−0,18%`**; menang **3/5 seed** pada Accuracy (4/5 pada Macro-F1).
+- Per seed `[0..4]`: Accuracy **`88,32 / 85,91 / 87,42 / 87,28 / 88,46`**; paired delta vs baseline **`+1,37 / +1,05 / −0,46 / −0,08 / +0,87`**.
+- **Seed 1 (terburuk) pulih `84,86% → 85,91%`** (`+1,05%`) dan best step bergeser `150 → 1100`, menunjukkan `early_stop_tolerance=20` memberi kesempatan recovery.
+- **Business `78,96% → 82,66%`** (`+3,70%`), tetapi **Sci/Tech `85,82% → 83,92%`** (`−1,90%`); World `+0,36%`, Sports `+0,06%`.
+- Terhadap paper (`87,68%` / `87,64%`): capaian **`99,77%` / `99,83%`** → status **TERCAPAI** (ambang `≥95%`), tetapi **belum mencapai target internal `≥88%`**. Sesuai *decision tree* `PLAN_ANDRYANO.md` (§8.4), hasil ini menjadi baseline baru untuk lanjut ke **E3a/E3b**.
+- Catatan: artefak hasil masih berada di folder output lokal `.../JointMatch_TubesDL/results/E3-lite-config-retune/` (di-*ignore* Git); penyalinan ke `eksperimen/E3/Hasil-E3-lite-config-retune/` belum dilakukan.
+
+---
+
 ## 9. Eksperimen E2 Terkontrol di Colab L4 (`E2a_L4` & `E2b_L4`) & Diagram Alur Baseline — 2026-12-14
 
 **File:** `eksperimen/E2/JointMatch_Baseline_AGNews_L4.ipynb`, `eksperimen/E2/E2a_L4.ipynb`, `eksperimen/E2/E2b_L4.ipynb`, `eksperimen/E2/hasil/baseline_L4/*`, `eksperimen/E2/README.md`, `README.md`, `baseline/README.md`, `baseline/alur_reproduksi_baseline.jpg`  
@@ -112,6 +135,7 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Eksperimen E3 (`E3-lite-config-retune`) | Config-only retune 5 seed di **RTX 5060 Ti**: Acc `87,48 ± 0,91%`, F1 `87,49 ± 0,89%` (`+0,55%`/`+0,58%` vs baseline, `std` menyempit); Seed 1 pulih `84,86% → 85,91%`; Business `+3,70%` tetapi Sci/Tech `−1,90%`; belum mencapai target internal `≥88%` |
 | 2026-12-14 | Baseline README | Tambah diagram `baseline/alur_reproduksi_baseline.jpg` dan sematkan di Bagian 5 `baseline/README.md` |
 | 2026-12-14 | Eksperimen E2 (`E2a_L4`, `E2b_L4`) | Jalankan evaluasi terkontrol di **Colab L4** (`[1, 0, 2]`): `E2a_L4` (`86,89 ± 0,96%`, `+0,32%`) dan `E2b_L4` (`88,20 ± 0,31%`, **`+1,64%`**, `std −0,96%`, menang 3/3 seed); hapus *Ensemble* & `E2a.ipynb` A100 lama; perbarui `eksperimen/E2/README.md` & `README.md` |
 | 2026-12-13 | Pelaporan | `baseline/wandb_backfill.py` meng-upload 5 run seed + 1 run agregat baseline ke W&B dari CSV lokal, tanpa run ulang |

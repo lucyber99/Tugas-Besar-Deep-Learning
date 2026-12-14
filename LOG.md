@@ -11,6 +11,25 @@ Cara membaca:
 
 ---
 
+## 9. Eksperimen E2 Terkontrol di Colab L4 (`E2a_L4` & `E2b_L4`) & Diagram Alur Baseline — 2026-12-14
+
+**File:** `eksperimen/E2/JointMatch_Baseline_AGNews_L4.ipynb`, `eksperimen/E2/E2a_L4.ipynb`, `eksperimen/E2/E2b_L4.ipynb`, `eksperimen/E2/hasil/baseline_L4/*`, `eksperimen/E2/README.md`, `README.md`, `baseline/README.md`, `baseline/alur_reproduksi_baseline.jpg`  
+**Penanggung jawab:** Muhammad Rafiq Ridho (`123140197`)  
+**Jenis:** eksperimen terkontrol (ablasi bertingkat L4) & dokumentasi
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `eksperimen/E2/E2a.ipynb` dijalankan di Colab **A100** (`87,98% ± 0,34%`), sedangkan baseline resmi di Colab **L4** (`86,93% ± 1,08%`), dan `E2b` belum dijalankan | Menghapus `E2a.ipynb` lama dan menggantinya dengan 3 notebook pada perangkat keras yang sama persis (**Colab NVIDIA L4**): `JointMatch_Baseline_AGNews_L4.ipynb` (+ 12 artefak `hasil/baseline_L4/`), `E2a_L4.ipynb` (*Confidence-Guided Soft Weighting*), dan `E2b_L4.ipynb` (+ `TemporalReliabilityTracker` berbasis EMA *margin* & konsistensi kelas lintas iterasi $R_t(\text{idx})$, $\beta = 0,80$) | Menghilangkan bias perbedaan GPU/CUDA agar perbandingan **Baseline L4 → `E2a_L4` → `E2b_L4`** bersifat 100% *apple-to-apple* pada 3 *seed* berpasangan `[1, 0, 2]` |
+| `Cell 14` mencocokkan nilai baseline memakai indeks loop `idx_s`, menghitung rata-rata baseline dari 5 seed penuh, dan mencantumkan baris *Ensemble 5 Seed* | Memperbaiki lookup baseline per nomor `seed`, menghitung `baseline_matched_acc` hanya dari `CONFIG["seeds"]` (`[1, 0, 2]`), serta menghapus baris *Ensemble* dari notebook, `eksperimen/E2/README.md`, dan `README.md` | Menjamin perhitungan selisih ($\Delta$) akurat saat menjalankan urutan seed `[1, 0, 2]` dan perbandingan tetap adil tanpa *ensemble* |
+| `baseline/README.md` hanya memiliki uraian teks alur notebook | Menambahkan diagram `baseline/alur_reproduksi_baseline.jpg` dan menyematkannya pada Bagian 5 `baseline/README.md` | Memvisualisasikan alur reproduksi Baseline JointMatch secara ringkas untuk dokumentasi & presentasi |
+
+**Dampak (Evaluasi Terkontrol di Colab NVIDIA L4, 3 Seed Berpasangan `[1, 0, 2]`):**
+- **Baseline L4 (`[1, 0, 2]`):** Accuracy **`86,56% ± 1,26%`**, Macro-F1 **`86,56% ± 1,25%`**, *Business* **`78,60%`**.
+- **`E2a_L4` (+ *Confidence* Instan):** Accuracy **`86,89% ± 0,96%`** (`+0,32%`, `std −0,30%`), Macro-F1 **`86,85% ± 0,98%`** (`+0,29%`), *Business* **`79,70%`** (`+1,10%`).
+- **`E2b_L4` (+ Memori Temporal $R_t(\text{idx})$):** Accuracy **`88,20% ± 0,31%`** (**`+1,64%`** vs Baseline L4, **`+1,31%`** vs `E2a_L4`, `std −0,96%`), Macro-F1 **`88,19% ± 0,32%`** (**`+1,63%`**), *Business* **`82,27%`** (**`+3,67%`**). Menang **3/3 seed** atas Baseline L4 maupun `E2a_L4` (Seed 1 melonjak `84,86% → 88,63%`, `+3,77%`) dan melampaui angka publikasi Paper EMNLP 2023 (`87,68%`, capaian **`100,60%`**).
+
+---
+
 ## 8. Backfill Hasil Baseline ke Weights & Biases — 2026-12-13
 
 **File:** `baseline/wandb_backfill.py` (baru), `requirements.txt`
@@ -93,6 +112,8 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Baseline README | Tambah diagram `baseline/alur_reproduksi_baseline.jpg` dan sematkan di Bagian 5 `baseline/README.md` |
+| 2026-12-14 | Eksperimen E2 (`E2a_L4`, `E2b_L4`) | Jalankan evaluasi terkontrol di **Colab L4** (`[1, 0, 2]`): `E2a_L4` (`86,89 ± 0,96%`, `+0,32%`) dan `E2b_L4` (`88,20 ± 0,31%`, **`+1,64%`**, `std −0,96%`, menang 3/3 seed); hapus *Ensemble* & `E2a.ipynb` A100 lama; perbarui `eksperimen/E2/README.md` & `README.md` |
 | 2026-12-13 | Pelaporan | `baseline/wandb_backfill.py` meng-upload 5 run seed + 1 run agregat baseline ke W&B dari CSV lokal, tanpa run ulang |
 | 2026-12-13 | Semua notebook | Ganti gradient checkpointing HF yang no-op untuk BERT di `transformers 4.57.x` dengan `torch.utils.checkpoint` per encoder layer (`MEMORY-PATCH v4`); tanpa perubahan hyperparameter |
 | 2026-12-13 | Semua notebook | Perbaikan OOM GPU 8 GB: hapus `retain_graph`, `expandable_segments`, gradient checkpointing (`use_reentrant=False`), lepas referensi tensor, ukur peak VRAM, penanda `MEMORY-PATCH v3` (tanpa perubahan hasil) |

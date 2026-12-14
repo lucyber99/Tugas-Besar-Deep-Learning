@@ -88,6 +88,10 @@ Agar hasil evaluasi sebanding dengan angka yang dilaporkan penulis, notebook bas
 
 ## 5. Urutan Pekerjaan di Dalam Notebook & Cara Menjalankan
 
+### Diagram Alur Proses Reproduksi Baseline
+
+![Alur Proses Reproduksi Baseline JointMatch (EMNLP 2023)](./alur_reproduksi_baseline.jpg)
+
 ### Rincian Bagian Notebook
 1. **Bagian 1 (`Cell 1–3`):** Instalasi pustaka, import seluruh modul (`Cell 2`), *mount* Google Drive, deteksi GPU, dan definisi `CONFIG`.
 2. **Bagian 2 (`Cell 4`):** Mengunduh dan memuat `train.csv`, `dev.csv`, serta `test.csv` resmi AG News.

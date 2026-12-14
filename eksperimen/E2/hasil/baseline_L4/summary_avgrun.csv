@@ -1,2 +1,0 @@
-exp_name,dataset,n_labeled_per_class,num_runs,Mean_std_acc,Mean_std_f1,paper_acc,paper_f1,capaian_acc_pct,capaian_f1_pct,status
-baseline_jointmatch_agnews,ag_news,10,5,86.93 ± 1.08,86.91 ± 1.07,87.68,87.64,99.14,99.16,TERCAPAI (>= 95% angka paper — Nilai komponen reproduksi maks 100%)

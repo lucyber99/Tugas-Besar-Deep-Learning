@@ -39,7 +39,7 @@ Berdasarkan masalah tersebut, eksperimen dirancang secara **bertingkat (*increme
 
 ### B. Detail Perubahan Kode pada `E2a_L4.ipynb`
 
-![Alur Proses Eksperimen E2a — Confidence-Guided Soft Weighting](./alur_eksperimen_E2a.jpg)
+![Alur Proses Eksperimen E2a — Confidence-Guided Soft Weighting](./hasil/alur_proses_E2a_L4.png)
 
 **Ringkasan Alur `E2a_L4`:** (1) Data AG News diunduh, ditokenisasi (`max_length = 255`), dan dibagi menjadi 40 sampel berlabel + 19.960 tak berlabel per *seed* (`[1, 0, 2]`); (2) di setiap iterasi, dua jaringan `bert-base-uncased` ($f, g$) menjalankan *Adaptive Local Thresholding* dan *Cross-Labeling* yang identik dengan baseline; (3) pada tahap pembobotan sampel *(modifikasi inti)*, *confidence* dinormalisasi di atas peluang acak untuk memisahkan **True Agreement** (`0,15–0,30`) dan **True Disagreement** (`0,30–0,90`) sebagai bobot kontinu $w_{\text{base}}$ sebelum *update* `1× Supervised → 10× Unsupervised`; (4) validasi berkala tiap 25 *step* hingga *early stopping*, lalu pengujian berpasangan pada 7.600 data *test* dan penyimpanan output ke Drive.
 
@@ -60,6 +60,10 @@ Berdasarkan masalah tersebut, eksperimen dirancang secara **bertingkat (*increme
    - Menambahkan pencatatan akurasi *pseudo-label* terpisah untuk grup `AND` vs `XOR`, rata-rata bobot kontinu (`avg_sample_weight`), serta perbandingan berpasangan (*paired comparison*) terhadap Baseline L4 **hanya pada seed yang sama** (`matched_seeds`).
 
 ### C. Detail Perubahan Kode pada `E2b_L4.ipynb` (Di Atas `E2a_L4`)
+
+![Alur Proses Eksperimen E2b — Confidence + Temporal Reliability Weighting](./hasil/alur_proses_E2b_L4.png)
+
+**Ringkasan Alur `E2b_L4`:** (1) Data AG News ditokenisasi dengan tambahan pelacakan indeks unik (`idx`) tiap sampel tak berlabel di `SEMIDataset` & `MyCollator`, serta inisialisasi memori `TemporalReliabilityTracker` (19.960 sampel, $\beta = 0{,}80$, *floor* $0{,}30$) per *seed* (`[1, 0, 2]`); (2) pada tiap iterasi, dua jaringan `bert-base-uncased` menjalankan *Adaptive Local Thresholding* dan *Cross-Labeling* yang identik dengan baseline, serta menghitung bobot dasar $w_{\text{base}}$ identik dengan `E2a_L4`; (3) secara bersamaan, *tracker* memperbarui EMA *margin* & EMA konsistensi kelas lintas step menjadi skor $R_t(\text{idx})$ untuk memodulasi bobot akhir $w_b = w_{\text{base}} \cdot (0{,}30 + 0{,}70 \cdot R_t(\text{idx}))$ sebelum *update* `1× Supervised → 10× Unsupervised`; (4) validasi berkala tiap 25 *step* (memantau *acc_psl* & rata-rata *reliability* `rel`) hingga *early stopping*, lalu uji berpasangan pada 7.600 data *test* dan simpan output ke Drive.
 
 1. **Cell 3 (`CONFIG`):**
    - Mempertahankan seluruh parameter $w_{\text{base}}$ identik dengan `E2a_L4`, lalu menambahkan `temporal_ema_beta = 0.80` dan `reliability_floor = 0.30`.

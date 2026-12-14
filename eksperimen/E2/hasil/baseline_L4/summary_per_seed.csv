@@ -1,6 +1,0 @@
-exp_name,seed,best_step,best_val_acc,test_acc,test_f1,duration_min,classwise_test_acc
-baseline_jointmatch_agnews,0,675,87.19,86.95,86.97,61.45,"[0.853, 0.973, 0.808, 0.843]"
-baseline_jointmatch_agnews,1,150,85.04,84.86,84.86,27.06,"[0.869, 0.961, 0.744, 0.821]"
-baseline_jointmatch_agnews,2,200,87.51,87.88,87.84,30.57,"[0.853, 0.977, 0.806, 0.878]"
-baseline_jointmatch_agnews,3,275,87.59,87.36,87.27,35.07,"[0.858, 0.974, 0.764, 0.898]"
-baseline_jointmatch_agnews,4,200,87.92,87.59,87.6,30.51,"[0.859, 0.968, 0.826, 0.851]"

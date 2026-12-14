@@ -11,6 +11,34 @@ Cara membaca:
 
 ---
 
+## 24. Hasil Run Lokal E4 (Seed 1) — Soft Thresholding Kolaps — 2026-12-14
+
+**File:** `eksperimen/E4/hasil/*` (7 CSV/JSON + 5 PNG), `eksperimen/E4/README.md`, `README.md`, `LOG.md`
+**Penanggung jawab:** E4 (nama/NIM belum diisi)
+**Jenis:** hasil eksperimen (run lokal 1 seed, GPU 4 GB) — **hasil negatif**
+
+| Metrik | Baseline seed 1 | E4 seed 1 | Selisih |
+| :--- | :---: | :---: | :---: |
+| Test Accuracy | `84,86%` | **`84,24%`** | **`−0,62%`** |
+| Test Macro-F1 | — | `84,07%` | — |
+
+Selesai 136,5 menit, `early stop` di step 300 (best step 50), capaian paper `96,08%` / `95,93%`.
+Per kelas: World `87,2%`, Sports `98,5%`, Business `77,8%`, Sci/Tech `73,5%`. Di antara slot repo pada seed 1: E5 `88,37%` > E3-lite `85,91%` > baseline `84,86%` > **E4 `84,24%`**.
+
+**Hasil run lokal seed 1 (selesai 2026-12-14, 136,5 menit, `early stop` step 300, best step 50) — HASIL NEGATIF:**
+
+- **Test Accuracy `84,24%` | Test Macro-F1 `84,07%`** vs baseline seed 1 `84,86%` → **`−0,62%`**; capaian paper `96,08%` / `95,93%`. Di antara slot repo pada seed 1: E5 `88,37%` > E3-lite `85,91%` > baseline `84,86%` > **E4 `84,24%`**.
+- Per kelas: World `87,2%`, Sports `98,5%`, Business `77,8%`, Sci/Tech `73,5%`.
+- **Mekanisme kolaps (terekam penuh):** `soft_weight_mean` naik monoton 0,019 → 0,958 sehingga *gate* praktis hilang (`psl_ratio` 0,002 → **0,945**) sementara `acc_psl` jatuh 0,88 → 0,26; model lalu kolaps ke satu kelas (Val Acc 25,00% = tebakan acak, `f1 = 0,10`).
+- Penyebab bertumpuk: `sigma = 0,10` (adaptasi, bukan angka SoftMatch) terlalu lebar, **dan** confound magnitudo loss yang sudah didokumentasikan di §1.4 (agregasi `sum/sum(w)` = 5,73× baseline `mean/B`) membuat bobot efektif term unsupervised jauh lebih kuat dari setelan paper.
+- Artefak disalin ke `eksperimen/E4/hasil/` (7 CSV/JSON + 5 PNG; bobot `.pt` tidak di-*commit*): termasuk `analysis_seed1_trajectory.csv` dan `e4_collapse_softweight.png` sebagai bukti.
+- **Catatan teknis run lokal:** cell plot notebook distop oleh `timeout` cap karena `plt.show()` nge-block pada proses headless; PNG yang belum terbentuk diregenerasi dengan `MPLBACKEND=Agg` dari `training_statistics_seed1.csv` + evaluasi ulang checkpoint terbaik ke *test* (`84,24%` / `84,07%` konsisten dengan nilai saat run).
+- **Uji lanjutan (belum dijalankan):** `sigma = 0,02`; `soft_loss_normalize = False`; pembatasan bobot; kombinasi dengan E5.
+
+**Dampak:** slot E4 terisi dengan hasil jujur; `eksperimen/E4/hasil/` menyimpan bukti kolaps (`analysis_seed1_trajectory.csv`, `e4_collapse_softweight.png`) dan `eksperimen/E4/README.md` §4 memuat mekanisme lengkapnya. **Belum ada run 5 seed**; uji lanjutan yang direkomendasikan (`sigma = 0,02`, `soft_loss_normalize = False`) belum dijalankan.
+
+---
+
 ## 23. Finalisasi Laporan IEEE (Email 5 Anggota, Abstract, Sinkronisasi E1/E3a/E3b, Hapus Baris Strip & Pernyataan) — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  
@@ -221,16 +249,7 @@ Cara membaca:
 - Verifikasi *dry-run* (data AG News asli + 1 supervised + 1 unlabeled step jalur E4): **peak VRAM 3,73 GiB** dari 4,00 GiB GPU; `soft_threshold=False` tetap bit-identik baseline.
 - Angka test seed 1 diisi setelah run selesai. **Status: 1 seed = indikatif**, bukan pengganti protokol 5 seed.
 
-**Hasil run lokal seed 1 (selesai 2026-12-14, 136,5 menit, `early stop` step 300, best step 50) — HASIL NEGATIF:**
-
-- **Test Accuracy `84,24%` | Test Macro-F1 `84,07%`** vs baseline seed 1 `84,86%` → **`−0,62%`**; capaian paper `96,08%` / `95,93%`. Di antara slot repo pada seed 1: E5 `88,37%` > E3-lite `85,91%` > baseline `84,86%` > **E4 `84,24%`**.
-- Per kelas: World `87,2%`, Sports `98,5%`, Business `77,8%`, Sci/Tech `73,5%`.
-- **Mekanisme kolaps (terekam penuh):** `soft_weight_mean` naik monoton 0,019 → 0,958 sehingga *gate* praktis hilang (`psl_ratio` 0,002 → **0,945**) sementara `acc_psl` jatuh 0,88 → 0,26; model lalu kolaps ke satu kelas (Val Acc 25,00% = tebakan acak, `f1 = 0,10`).
-- Penyebab bertumpuk: `sigma = 0,10` (adaptasi, bukan angka SoftMatch) terlalu lebar, **dan** confound magnitudo loss yang sudah didokumentasikan di §1.4 (agregasi `sum/sum(w)` = 5,73× baseline `mean/B`) membuat bobot efektif term unsupervised jauh lebih kuat dari setelan paper.
-- Artefak disalin ke `eksperimen/E4/hasil/` (7 CSV/JSON + 5 PNG; bobot `.pt` tidak di-*commit*): termasuk `analysis_seed1_trajectory.csv` dan `e4_collapse_softweight.png` sebagai bukti.
-- **Catatan teknis run lokal:** cell plot notebook distop oleh `timeout` cap karena `plt.show()` nge-block pada proses headless; PNG yang belum terbentuk diregenerasi dengan `MPLBACKEND=Agg` dari `training_statistics_seed1.csv` + evaluasi ulang checkpoint terbaik ke *test* (`84,24%` / `84,07%` konsisten dengan nilai saat run).
-- **Uji lanjutan (belum dijalankan):** `sigma = 0,02`; `soft_loss_normalize = False`; pembatasan bobot; kombinasi dengan E5.
-
+> **Hasil run (1 seed) sudah keluar:** lihat entri **24** di atas — Test Acc `84,24%` / Macro-F1 `84,07%` (kolaps setelah step 50).
 ---
 
 ## 12. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14

@@ -11,7 +11,7 @@ Cara membaca:
 
 ---
 
-## 22. Finalisasi Laporan IEEE (Email 5 Anggota, Abstract, Sinkronisasi E1/E3a/E3b, Hapus Baris Strip & Pernyataan) — 2026-12-14
+## 23. Finalisasi Laporan IEEE (Email 5 Anggota, Abstract, Sinkronisasi E1/E3a/E3b, Hapus Baris Strip & Pernyataan) — 2026-12-14
 
 **File:** `docs/laporan/main.tex`, `docs/laporan/main.pdf`, `LOG.md`  
 **Penanggung jawab:** Devina Kartika (123140036)  
@@ -28,7 +28,7 @@ Cara membaca:
 
 ---
 
-## 21. Hasil Eksperimen E1 (5 Seed, Colab A100) & Ekstraksi Grafik — 2026-12-14
+## 22. Hasil Eksperimen E1 (5 Seed, Colab A100) & Ekstraksi Grafik — 2026-12-14
 
 **File:** `eksperimen/E1/E1.ipynb`, `eksperimen/E1/README.md`, `eksperimen/E1/hasil/learning_curves.png`, `eksperimen/E1/hasil/pseudo_label_quantity_quality.png`, `eksperimen/E1/hasil/classwise_pseudo_labels.png`, `eksperimen/E1/hasil/confmat_norm.png`  
 **Penanggung jawab:** Devina Kartika (123140036)  
@@ -42,6 +42,21 @@ Cara membaca:
 - **Test Accuracy:** **`87,64% ± 0,50%`** (`+0,71%` vs baseline `86,93% ± 1,08%`, `std −0,58%`, capaian `99,96%` dari paper `87,68%`).
 - **Test Macro-F1:** **`87,64% ± 0,51%`** (`+0,73%` vs baseline `86,91% ± 1,07%`, `std −0,56%`, capaian `100,00%` dari paper `87,64%`).
 - **Per Seed & Kelas:** Seed 1 melonjak `84,86% → 88,25%` (`+3,39%`), dan rata-rata akurasi kelas *Business* naik dari `78,96%` menjadi `83,24%` (`+4,28%`).
+
+---
+
+## 21. Artefak Visual E2 (`E2a_L4` & `E2b_L4`) dan Diagram Alur — 2026-12-14
+
+**File:** `eksperimen/E2/README.md`, `eksperimen/E2/hasil/E2a_L4/*` (4 PNG), `eksperimen/E2/hasil/E2b_L4/*` (4 PNG), `eksperimen/E2/hasil/alur_proses_E2a_L4.png`, `eksperimen/E2/hasil/alur_proses_E2b_L4.png`, `LOG.md`  
+**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)  
+**Jenis:** pelengkapan artefak visual eksperimen `E2` & pembersihan berkas lama
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| Grafik evaluasi `E2a_L4` & `E2b_L4` belum terunggah ke `eksperimen/E2/hasil/` dan masih terdapat `eksperimen/E2/alur_eksperimen_E2a.jpg` lama | Menambahkan masing-masing 4 grafik PNG (`learning_curves.png`, `pseudo_label_quantity_quality.png`, `classwise_pseudo_labels.png`, `confmat_norm.png`) ke `eksperimen/E2/hasil/E2a_L4/` dan `eksperimen/E2/hasil/E2b_L4/`, menambahkan diagram `alur_proses_E2a_L4.png` & `alur_proses_E2b_L4.png`, serta menghapus `alur_eksperimen_E2a.jpg` dan duplikat CSV `baseline_L4` | Melengkapi bukti visual eksperimen berpasangan E2 pada Colab NVIDIA L4 dan merapikan struktur folder `eksperimen/E2/hasil/` |
+| `eksperimen/E2/README.md` merujuk pada path berkas lama | Diperbarui agar selaras dengan daftar berkas grafik & diagram alur terbaru | Konsistensi dokumentasi eksperimen E2 |
+
+**Dampak:** Seluruh artefak visual `E2a_L4` dan `E2b_L4` beserta diagram alurnya kini terdokumentasi lengkap di repositori (tidak mengubah angka hasil eksperimen).
 
 ---
 

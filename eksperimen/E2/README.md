@@ -39,6 +39,10 @@ Berdasarkan masalah tersebut, eksperimen dirancang secara **bertingkat (*increme
 
 ### B. Detail Perubahan Kode pada `E2a_L4.ipynb`
 
+![Alur Proses Eksperimen E2a — Confidence-Guided Soft Weighting](./alur_eksperimen_E2a.jpg)
+
+**Ringkasan Alur `E2a_L4`:** (1) Data AG News diunduh, ditokenisasi (`max_length = 255`), dan dibagi menjadi 40 sampel berlabel + 19.960 tak berlabel per *seed* (`[1, 0, 2]`); (2) di setiap iterasi, dua jaringan `bert-base-uncased` ($f, g$) menjalankan *Adaptive Local Thresholding* dan *Cross-Labeling* yang identik dengan baseline; (3) pada tahap pembobotan sampel *(modifikasi inti)*, *confidence* dinormalisasi di atas peluang acak untuk memisahkan **True Agreement** (`0,15–0,30`) dan **True Disagreement** (`0,30–0,90`) sebagai bobot kontinu $w_{\text{base}}$ sebelum *update* `1× Supervised → 10× Unsupervised`; (4) validasi berkala tiap 25 *step* hingga *early stopping*, lalu pengujian berpasangan pada 7.600 data *test* dan penyimpanan output ke Drive.
+
 1. **Cell 3 (`CONFIG`):**
    - Menambahkan parameter batas bobot kontinu: `agree_min_weight = 0.15`, `agree_max_weight = 0.30`, `disagree_min_weight = 0.30` (dengan batas atas disagreement tetap memakai `disagree_weight = 0.90`).
    - Menyetel `exp_name = "E2a_confidence_soft_weighting_L4"` dan `seeds = [1, 0, 2]`.

@@ -115,40 +115,76 @@ Diukur pada uji *smoke* bertensor dummy (`B = 8`, **hanya 2 dari 8 sampel** lolo
 
 ## 3. Hasil
 
-Training E4 belum dijalankan.
+**Run lokal 1 seed (seed 1) — RTX 3050 Laptop 4 GB, selesai 136,5 menit, `early stop` di step 300 (best step 50).** Angka 1 seed bersifat **indikatif**; protokol repo memakai 5 seed.
 
-| Metrik | Baseline (5 seed) | E4 (5 seed) | Selisih |
+| Metrik | Baseline seed 1 | E4 seed 1 | Selisih |
 | :--- | :---: | :---: | :---: |
-| Test Accuracy | 86,93% ± 1,08% | (isi) | (isi) |
-| Test Macro-F1 | 86,91% ± 1,07% | (isi) | (isi) |
+| Test Accuracy | 84,86% | **84,24%** | **−0,62%** |
+| Test Macro-F1 | — (baseline per-seed F1 tidak dipublikasikan di dokumen repo) | **84,07%** | — |
 
-Rincian per seed:
+Pembanding antar-slot pada seed 1 (angka dari dokumen repo): E5 `88,37%` > E3-lite `85,91%` > baseline `84,86%` > **E4 `84,24%`** (terendah).
 
-| Seed | Best Step | Test Accuracy | Test Macro-F1 |
-| :---: | :---: | :---: | :---: |
-| 0 | | | |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
+| Seed | Best Step | Best Val Acc | Test Accuracy | Test Macro-F1 | Durasi |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | 50 | 83,93% | 84,24% | 84,07% | 136,5 menit |
 
-Berkas di [`hasil/`](./hasil/): belum ada hasil training E4.
+Akurasi test per kelas (seed 1): **World 87,2% · Sports 98,5% · Business 77,8% · Sci/Tech 73,5%**
+
+Berkas di [`hasil/`](./hasil/): `summary_per_seed.csv`, `summary_avgrun.csv`, `training_statistics_seed1.csv`, `config_used.json`, `analysis_seed1_trajectory.csv`, `classwise_test_acc_seed1.csv`, `runner_val_log.csv`, serta PNG `learning_curves.png`, `pseudo_label_quantity_quality.png`, `classwise_pseudo_labels.png`, `confmat_norm.png`, `e4_collapse_softweight.png`. Bobot `.pt` tidak di-*commit*.
+
+> **Verdict: hipotesis TIDAK didukung pada seed 1.** Varian *soft threshold* dengan `sigma = 0,10` + agregasi `sum/sum(w)` **runtuh (kolaps)** setelah step 50. Hasil negatif ini dilaporkan apa adanya, beserta mekanismenya di §4.
 
 ---
 
 ## 4. Analisis
 
-Saat hasil sudah ada, isi minimal:
+### 4.1 Kolaps setelah step 50 — jejaknya lengkap terekam
 
-* Rata-rata ± std Accuracy & Macro-F1 lima *seed* dan selisihnya terhadap baseline (`86,93% ± 1,08%` / `86,91% ± 1,07%`).
-* Akurasi per kelas, terutama **Business** (kelas yang paling terdampak *threshold* per kelas).
-* Kurva `psl_ratio` & `acc_psl`: bila `psl_ratio` tetap sama dengan baseline tetapi akurasi naik, maka perbaikan berasal dari **sampel di bawah *threshold*** yang kini ikut berkontribusi; bila `psl_ratio` berubah, jelaskan mengapa (efek umpan balik dari `cw_avg_prob`).
-* Kolom `soft_weight_mean` terhadap step: apakah bobot rata-rata naik seiring training (model makin percaya diri)?
+Trajektori tiap titik validasi (`analysis_seed1_trajectory.csv`; kolom `soft_weight_mean` adalah metrik baru E4):
+
+| Step | Val Acc | `psl_ratio` | `acc_psl` | `soft_weight_mean` |
+| ---: | ---: | ---: | ---: | ---: |
+| 25 | 77,65% | 0,002 | 1,000 | 0,019 |
+| **50** | **83,93%** | 0,349 | 0,882 | 0,336 |
+| 100 | 59,79% | 0,390 | 0,691 | 0,530 |
+| 150 | 60,98% | 0,527 | 0,702 | 0,553 |
+| 200 | 34,25% | 0,662 | 0,612 | 0,615 |
+| 250 | 25,00% | 0,893 | 0,287 | 0,946 |
+| 300 | 25,04% | 0,945 | 0,263 | 0,958 |
+
+Akurasi 25,00% = `1/4` kelas = **tebakan acak**: model kolaps ke satu kelas mayoritas (`f1 = 0,10`). Kurva visualnya: `e4_collapse_softweight.png`.
+
+### 4.2 Mekanisme: spiral *confirmation bias* yang justru dipicu oleh bobot kontinu
+
+1. `w_b` bergantung pada jarak `p_b` dari `mu_k`. Seiring training model makin yakin pada sampel mudah (`p → 1`) sementara `mu_k = tau · local_threshold[k]` tetap di kisaran 0,7–0,98 → **jaraknya membesar** sehingga `w_b` mendekati 1. Terukur: `soft_weight_mean` 0,019 → 0,958.
+2. Karena hampir semua sampel kini berbobot ≈ 1, *gate* praktis hilang: `psl_ratio` 0,002 → **0,945** → **94,5% sampel tak berlabel ikut melatih model**, padahal kualitas pseudo-label justru jatuh `0,88 → 0,26`.
+3. Self-training pada kumpulan yang mayoritas label pseudonya salah (≈74%) memperkuat kesalahan itu sendiri → kolaps.
+
+Jadi di sini `psl_ratio` naik **tanpa** `acc_psl` naik — persis sisi buruk *quantity–quality trade-off*: kuantitas pseudo-label meledak, kualitasnya hancur.
+
+### 4.3 Dua penyebab yang bertumpuk — keduanya sudah kita dokumentasikan **sebelum** run
+
+| Penyebab | Bukti |
+| :--- | :--- |
+| **`sigma = 0,10` terlalu lebar** untuk skala probabilitas BERT 4 kelas dengan `mu ≈ 0,98`: `p = 0,90 → w = 0,726`, `p = 0,80 → w = 0,198` (§1.3). SoftMatch memakai `sigma` pada probabilitas yang ternormalkan jumlah kelas, jadi 0,10 di sini adalah **adaptasi**, bukan salinan. | Sampel dengan `p ≈ 0,6–0,9` — kandidat label pseudo paling rawan salah — tetap menerima bobot signifikan |
+| **Confound magnitudo loss (§1.4):** agregasi `sum(loss·w)/sum(w)` terukur ±5,73× lebih besar daripada baseline `mean/B` saat bobot padat, sementara `weight_u_loss` tetap 1,0 → bobot efektif term unsupervised jauh lebih kuat daripada setelan paper. | `soft_weight_mean > 0,5` tepat ketika kolaps mulai (step 75–100), dan terus naik sampai 0,96 |
+
+Kesimpulan: ini bukan hasil negatif "netral", melainkan **kegagalan modulasi kuantitas yang terukur**. Varian yang menahan bobot agar tidak menggelembung adalah satu-satunya yang masuk akal diklaim sebagai perbaikan.
+
+### 4.4 Uji lanjutan yang direkomendasikan (belum dijalankan)
+
+1. **`softmatch_sigma = 0,02`** — mempersempit Gaussian sehingga sampel `p < 0,9` praktis tersaring lagi (lihat tabel §1.3); menguji apakah kolaps hilang.
+2. **`soft_loss_normalize = False`** — varian paling minimalis: hanya *gate* biner → bobot kontinu, agregasi tetap `mean/B` (magnitudo terukur 1,35× vs 5,73×). Inilah yang memisahkan efek *soft weighting* dari efek besaran bobot loss.
+3. **Membatasi/menurunkan bobot** agar tidak monoton naik (mis. `w_b ← min(w_b, 0,5)`, atau normalisasi terhadap maksimum batch, atau *ramp-down* jadwal bobot).
+4. **Kombinasi dengan E5 (`label smoothing ε = 0,1`)** — E5 justru kuat di seed 1 (`88,37%`), diduga karena meredam *confirmation bias* dari arah berlawanan.
 
 ---
 
 ## 5. Keterbatasan
 
+* **Hasil hanya 1 seed (seed 1)**, dan training berhenti oleh *early stopping* di step 300 dengan best step 50. Protokol repo memakai 5 seed → angka di §3 **indikatif** dan bukan klaim akhir.
+* Seed 1 adalah seed tersulit di baseline (`84,86%`, terburuk dari 5 seed), sehingga hasil terburuk di seed tersulit belum otomatis menyimpulkan seluruh seed. Namun mekanismenya (`soft_weight_mean` naik monoton → `acc_psl` jatuh) tidak bergantung seed, jadi risikonya digeneralisasi tinggi.
+* Jalan di GPU 4 GB dengan spill ke *shared memory* (peak terukur 4,18 GiB allocated / 4,48 GiB reserved), sehingga lebih lambat dari estimasi; tidak mengubah hasil, hanya waktu.
 * `softmatch_sigma = 0,10` adalah **hyperparameter baru yang belum disetel**; hanya satu nilai yang diuji. Sensitivitas `sigma` (0,02 / 0,05 / 0,10) dan varian `soft_loss_normalize = False` belum dieksperimenkan dan merupakan kandidat lanjutan.
 * Statistik `psl_ratio` & `acc_psl` tetap memakai *hard mask* `tau = 0,98`, sehingga analisis kuantitas pseudo-label **tidak lagi sepenuhnya mencerminkan** apa yang dipakai loss; hanya `soft_weight_mean` yang menutup sebagian celah ini.
 * Bobot kontinu tetap dikalikan dengan bobot *disagreement* (`0,9` / `0,1`) yang dihitung dari *hard mask*; interaksinya bisa saling meniadakan (mis. sampel dengan bobot kontinu tinggi tetapi *weight disagreement* `0,1`).

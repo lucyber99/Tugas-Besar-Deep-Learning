@@ -1,0 +1,2 @@
+exp_name,seed,best_step,best_val_acc,test_acc,test_f1,duration_min,classwise_test_acc
+E4_softmatch_soft_threshold,1,50,83.93,84.24,84.07,136.51,"[0.872, 0.985, 0.778, 0.735]"

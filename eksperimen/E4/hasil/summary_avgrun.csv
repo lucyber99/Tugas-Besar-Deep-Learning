@@ -1,0 +1,2 @@
+exp_name,dataset,n_labeled_per_class,num_runs,Mean_std_acc,Mean_std_f1,paper_acc,paper_f1,capaian_acc_pct,capaian_f1_pct,status
+E4_softmatch_soft_threshold,ag_news,10,1,84.24 ± 0.00,84.07 ± 0.00,87.68,87.64,96.08,95.93,TERCAPAI (>= 95% angka paper — Nilai komponen reproduksi maks 100%)

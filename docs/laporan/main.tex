@@ -134,16 +134,39 @@ Penelitian ini menggunakan JointMatch sebagai \textit{baseline} dan mereproduksi
 % III. METHODOLOGY
 % ============================================================================
 \section{Methodology}
-Penjelasan alur data model dan eksperimen.
 
 \subsection{Dataset dan Pra-pemrosesan}
-Dataset AG News menggunakan augmentasi teks~\cite{zhang2015agnews}.
+Tugas besar ini menggunakan dataset AG News yang disediakan bersama kode JointMatch~\cite{zou2023jointmatch,zhang2015agnews}. Dataset ini mencakup empat kelas topik berita, yaitu \textit{World}, \textit{Sports}, \textit{Business}, dan \textit{Sci/Tech}. Pada setiap \textit{seed}, 10 berita per kelas dipilih dari 20.000 sampel latih. Pembagian tersebut menghasilkan 40 sampel berlabel dan 19.960 sampel yang diperlakukan sebagai tak berlabel selama pelatihan. Sebanyak 8.000 sampel digunakan untuk validasi dan 7.600 sampel untuk pengujian akhir.
+
+Augmentasi lemah menggunakan teks hasil substitusi sinonim, sedangkan augmentasi kuat menggunakan hasil \textit{back-translation} dari bahasa Inggris ke bahasa Jerman dan kembali ke bahasa Inggris. Kedua versi augmentasi tersedia dalam salinan dataset JointMatch. Saat pembentukan \textit{batch}, substitusi sinonim WordNet juga diterapkan secara stokastik dengan probabilitas 0,05. Seluruh teks ditokenisasi menggunakan \textit{tokenizer} BERT dengan panjang masukan maksimum 255 token.
 
 \subsection{Arsitektur dan Reproduksi Baseline}
-Dua model BERT dilatih lima seed.
+\textit{Baseline} JointMatch menggunakan dua jaringan berbasis \texttt{bert-base-uncased} dengan inisialisasi berbeda. Melalui \textit{cross-labeling}, setiap jaringan menghasilkan \textit{pseudo-label} dari teks beraugmentasi lemah untuk melatih jaringan pasangannya pada versi teks beraugmentasi kuat. Ambang seleksi disesuaikan untuk setiap kelas berdasarkan probabilitas prediksi model. Ambang kelas $c$ pada langkah $t$ dihitung dengan persamaan berikut~\cite{zou2023jointmatch}.
+\[
+\tau_t(c) = \tau\,\frac{\tilde{p}_t(c)}{\max_{c'}\tilde{p}_t(c')}
+\]
+Besaran $\tilde{p}_t(c)$ adalah rata-rata bergerak eksponensial probabilitas prediksi kelas $c$. Penyebutnya merupakan nilai terbesar di antara seluruh kelas. Konfigurasi \textit{baseline} menggunakan ambang dasar $\tau=0{,}98$ dan momentum 0,9. Dengan penyesuaian ini, kelas yang memperoleh probabilitas rata-rata lebih rendah memiliki ambang seleksi yang lebih rendah.
+
+Paper JointMatch merumuskan objektif pelatihan sebagai gabungan \textit{loss} terawasi dan \textit{loss} tak terawasi~\cite{zou2023jointmatch}.
+\[
+\mathcal{L} = \mathcal{L}_s + w_u\mathcal{L}_u
+\]
+Pada persamaan tersebut, $\mathcal{L}_s$ adalah \textit{loss} dari data berlabel, $\mathcal{L}_u$ adalah \textit{loss} konsistensi dari data tak berlabel, dan $w_u$ adalah bobot kontribusi \textit{loss} tak terawasi. Notebook reproduksi mengikuti jadwal pembaruan kode resmi, yaitu satu pembaruan terawasi diikuti sepuluh pembaruan tak terawasi. Implementasi menggunakan operasi XOR dan AND pada status lolos ambang kedua jaringan, dengan bobot masing-masing 0,9 dan 0,1. Dalam formulasi paper, ketidaksepakatan ditentukan berdasarkan perbedaan kelas prediksi kedua jaringan~\cite{zou2023jointmatch}.
+
+Masing-masing jaringan dilatih menggunakan AdamW dengan laju pembelajaran $10^{-5}$ dan ukuran \textit{batch} 8. Validasi dilakukan setiap 25 langkah pelatihan. Pelatihan dihentikan setelah 10 evaluasi berturut-turut tanpa peningkatan akurasi validasi. \textit{Checkpoint} dengan akurasi validasi terbaik digunakan untuk pengujian. Prediksi akhir ditentukan dari rata-rata probabilitas \textit{softmax} kedua jaringan. Reproduksi dijalankan dengan lima \textit{seed}, yaitu 0 sampai 4, dan hasil pada data uji dilaporkan sebagai rata-rata serta simpangan baku akurasi dan Macro-F1.
 
 \subsection{Rancangan Eksperimen Modifikasi}
-Modifikasi pembobotan loss berbasis confidence temporal.
+\textbf{E1 --- \textit{Warm-up} bobot \textit{loss} tak terawasi.} Bobot \textit{loss} tak terawasi dinaikkan secara linear dari 0 hingga 1 selama 100 pembaruan \textit{optimizer} per jaringan, kemudian dipertahankan pada 1. Penjadwalan ini membatasi kontribusi \textit{pseudo-label} terhadap pembaruan model pada tahap awal pelatihan.
+
+\textbf{E2 --- Pembobotan berbasis keyakinan dan konsistensi temporal.} E2a mengganti bobot diskret dengan bobot kontinu berdasarkan keyakinan prediksi, dengan SoftMatch sebagai landasan~\cite{chen2023softmatch}. Sampel yang lolos ambang pada kedua jaringan dan memperoleh prediksi kelas yang sama diberi bobot pada rentang 0,15--0,30. Sampel lain yang lolos ambang pada jaringan pemberi \textit{pseudo-label} diberi bobot pada rentang 0,30--0,90. E2b menambahkan skor keandalan temporal berdasarkan riwayat selisih dua probabilitas kelas tertinggi dan konsistensi kelas prediksi lintas iterasi~\cite{sosea2022aumst}. Kedua varian dibandingkan dengan \textit{baseline} pada Google Colab NVIDIA L4 menggunakan tiga \textit{seed} yang sama, yaitu 0, 1, dan 2.
+
+\textbf{E3 --- Penalaan hiperparameter dan stabilisasi pelatihan.} E3-lite menala laju pembelajaran, rasio pembaruan tak terawasi, ambang seleksi, serta beberapa parameter pelatihan lainnya. E3a dirancang untuk menguji rata-rata bergerak eksponensial bobot model, \textit{gradient clipping}, dan penambahan toleransi \textit{early stopping}. E3b menggabungkan teknik stabilisasi tersebut dengan penalaan hiperparameter dan penjadwalan laju pembelajaran. Penyaringan awal E3a dan E3b dirancang menggunakan data validasi pada \textit{seed} 0 dan 1.
+
+\textbf{E4 --- \textit{Soft thresholding}.} E4 mengadaptasi gagasan pembobotan kontinu dari SoftMatch~\cite{chen2023softmatch}. Gerbang seleksi biner pada \textit{loss} konsistensi diganti dengan bobot berbentuk Gaussian terpotong yang ditentukan relatif terhadap ambang lokal kelas, dengan $\sigma=0{,}10$. Konfigurasi utama membagi jumlah \textit{loss} berbobot dengan jumlah bobot. Dengan demikian, E4 mengubah kontribusi tiap sampel sekaligus normalisasi \textit{loss}. Masker biner tetap digunakan untuk pembobotan kesepakatan dan pencatatan statistik \textit{pseudo-label}.
+
+\textbf{E5 --- \textit{Label smoothing}.} E5 menerapkan \textit{label smoothing} sebesar 0,1 pada target \textit{pseudo-label} dalam \textit{loss} konsistensi. Pada AG News yang memiliki empat kelas, nilai target untuk kelas yang dipilih menjadi 0,925, sedangkan tiga kelas lainnya masing-masing memperoleh nilai 0,025. Target pada data latih berlabel tetap menggunakan label asli.
+
+Kinerja setiap varian dilaporkan pada lingkungan komputasinya masing-masing. Selisih akurasi dan Macro-F1 terhadap \textit{baseline} dihitung jika lingkungan komputasi, pembagian data, dan \textit{seed} yang digunakan sepadan.
 
 % ============================================================================
 % IV. EXPERIMENTS AND RESULTS

@@ -14,7 +14,7 @@ Repositori ini berisi reimplementasi dan reproduksi metode **JointMatch** untuk 
 | 2 | Muhammad Rafiq Ridho | 123140197 | E2 | Bobot kontinu per-sampel berbasis confidence dan konsistensi temporal |
 | 3 | Andryano Shevchenko Limbong | 123140205 | E3 | Retune hyperparameter & stabilisasi training (`E3-lite-config-retune`, `E3-a-stabilized`, `E3-b-stabilized-retuned`) |
 | 4 | (isi) | (isi) | E4 | (isi keterangan eksperimen yang dilakukan) |
-| 5 | Bonifasius Ezra Mariano | 123140196 | E5 | Label smoothing pada unsupervised consistency loss (`E5_label_smoothing_consistency`) |
+| 5 | Bonifasius Ezra Mariano | 123140196 | E5 | Label smoothing ($\epsilon = 0{,}1$) pada unsupervised consistency loss (`E5_label_smoothing_consistency`) |
 
 ---
 
@@ -110,7 +110,7 @@ Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota mengusulkan dan me
 | E3a | Stabilisasi Training | Tanpa model EMA/gradient clipping; `early_stop_tolerance = 10`; hyperparameter paper (`lr = 1e-5`, `ul_ratio = 10`, `psl_threshold_h = 0,98`, `ema_momentum = 0,9`, `disagree_weight = 0,9`) | **`E3-a-stabilized`:** `ema_mode = True`, `model_ema_decay = 0,999` (terpisah dari class EMA), `grad_clip = 1,0`, `early_stop_tolerance = 20`; nilai paper lain tetap; perubahan di `CONFIG`, `NetGroup`, dan training loop | Seed 1 runtuh (`84,86%`) dan variansi tinggi (`±1,08%`); model EMA + clipping + patience diharapkan menstabilkan tanpa retune hyperparameter | Andryano | **Belum dijalankan.** Screening seed `[0, 1]` dengan gate dev ≥ E3-lite dev mean (fallback `87,25%`); jika lulus, full 5 seed. [Notebook](eksperimen/E3/E3-a-stabilized.ipynb) |
 | E3b | Retune + Stabilisasi | Hyperparameter paper + tanpa model EMA/gradient clipping/LR schedule | **`E3-b-stabilized-retuned`:** `lr = 8e-6`, `ul_ratio = 12`, `psl_threshold_h = 0,97`, `ema_momentum = 0,95`, `disagree_weight = 0,85`, `weight_decay = 0,02`, warmup `50` + cosine horizon `1000`; plus stabilisasi E3a (`model_ema_decay = 0,999`, `grad_clip = 1,0`, `early_stop_tolerance = 20`) | Kandidat final untuk menembus target internal Accuracy & Macro-F1 `≥ 88%`; retune konservatif + stabilisasi untuk mengurangi noise pseudo-label dan variansi antar seed | Andryano | **Belum dijalankan.** Screening seed `[0, 1]` dengan gate dev ≥ `max(E3a, E3-lite) + 0,2`; jika lulus, full 5 seed. [Notebook](eksperimen/E3/E3-b-stabilized-retuned.ipynb) |
 | E4 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
-| E5 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
+| E5 | Fungsi Loss | Hard one-hot pseudo-label + standard CE pada `consistency_loss` ($\epsilon = 0$) | Tambah label smoothing $\epsilon = 0{,}1$ pada target `consistency_loss` (`Cell 3, 10, 13`) | Meredam *confirmation bias* dari ~10% pseudo-label salah, memperbaiki kelas *Business*, dan menekan variansi antar *seed* | Bonifasius Ezra Mariano | Acc `87,61% ± 0,49%` (+0,68%), F1 `87,59% ± 0,51%` (+0,68%) |
 
 **Catatan untuk pengisi:**
 * **Yang Dilakukan Baseline:** tulis pengaturan baseline yang akan diubah (misalnya *"bobot disagreement tetap $\delta = 0,9$"*).
@@ -136,4 +136,4 @@ Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed
 | E3a — Stabilized JointMatch (notebook siap) | — (belum dijalankan) | — (belum dijalankan) | Menunggu screening seed `[0, 1]` dan gate dev |
 | E3b — Stabilized + Retuned JointMatch (notebook siap) | — (belum dijalankan) | — (belum dijalankan) | Menunggu screening seed `[0, 1]` dan gate dev |
 | E4 — (isi) | (isi) | (isi) | (isi) |
-| E5 — (isi) | (isi) | (isi) | (isi) |
+| E5 — Label Smoothing Consistency Loss ($\epsilon = 0{,}1$) | 87,61% ± 0,49% | 87,59% ± 0,51% | Tercapai (accuracy 99,92%, Macro-F1 99,95%; +0,68% vs baseline) |

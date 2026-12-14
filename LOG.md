@@ -11,6 +11,7 @@ Cara membaca:
 
 ---
 
+<<<<<<< HEAD
 ## 11. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14
 
 **File:** `eksperimen/E3/E3-a-stabilized.ipynb` (baru), `eksperimen/E3/E3-b-stabilized-retuned.ipynb` (baru), `eksperimen/E3/Hasil-E3-a-stabilized/.gitkeep`, `eksperimen/E3/Hasil-E3-b-stabilized-retuned/.gitkeep`, `HOW_TO_RUN_KAGGLE_E3A.md` (baru), `PLAN_ANDRYANO.md`, `README.md`, `LOG.md`  
@@ -56,6 +57,22 @@ Cara membaca:
 - **Business `78,96% → 82,66%`** (`+3,70%`), tetapi **Sci/Tech `85,82% → 83,92%`** (`−1,90%`); World `+0,36%`, Sports `+0,06%`.
 - Terhadap paper (`87,68%` / `87,64%`): capaian **`99,77%` / `99,83%`** → status **TERCAPAI** (ambang `≥95%`), tetapi **belum mencapai target internal `≥88%`**. Sesuai *decision tree* `PLAN_ANDRYANO.md` (§8.4), hasil ini menjadi baseline baru untuk lanjut ke **E3a/E3b**.
 - Catatan: artefak hasil masih berada di folder output lokal `.../JointMatch_TubesDL/results/E3-lite-config-retune/` (di-*ignore* Git); penyalinan ke `eksperimen/E3/Hasil-E3-lite-config-retune/` belum dilakukan.
+=======
+## 10. Eksperimen E5: Label Smoothing pada Unsupervised Consistency Loss — 2026-12-14
+
+**File:** `eksperimen/E5/E5.ipynb` (`Cell 0, 3, 10, 13`), `eksperimen/E5/hasil/*`, `eksperimen/E5/README.md`, `README.md`  
+**Penanggung jawab:** Bonifasius Ezra Mariano (`123140196`)  
+**Jenis:** modifikasi eksperimen & dokumentasi hasil 5 seed
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `consistency_loss` memakai *hard one-hot pseudo-label* ($\epsilon = 0$) dengan `exp_name = "baseline_jointmatch_agnews"` | Menambahkan `CONFIG["label_smoothing"] = 0.1` (`exp_name = "E5_label_smoothing_consistency"`) di `Cell 3`, menerapkan $q_{\text{smooth}} = (1 - \epsilon)\hat{q}_b + \epsilon / C$ di `consistency_loss` (`Cell 10`), dan meneruskan argumennya di `train_one_run` (`Cell 13`) | Meredam *confirmation bias* dari ~10–11% *pseudo-label* keliru pada baseline, memperbaiki kelas *Business*, dan menekan variansi antar *seed* |
+
+**Dampak (5 Seed Penuh `[0, 1, 2, 3, 4]` di Kaggle GPU):**
+- **Test Accuracy:** **`87,61% ± 0,49%`** (**`+0,68%`** vs Baseline `86,93% ± 1,08%`, std menyusut `−0,59%`, capaian **`99,92%`** dari paper `87,68%`).
+- **Test Macro-F1:** **`87,59% ± 0,51%`** (**`+0,68%`** vs Baseline `86,91% ± 1,07%`, std menyusut `−0,56%`, capaian **`99,95%`** dari paper `87,64%`).
+- **Per Kelas & Seed:** Menang di **4/5 seed** (Seed 1 melonjak `84,86% → 88,37%`, `+3,51%`; Seed 4 mencapai `87,78%`), akurasi kelas *Business* naik dari `79,0%` menjadi **`81,4%` (`+2,4%`)**, dan kesalahan *Business → Sci/Tech* turun dari `17%` menjadi `15%`.
+>>>>>>> 6d6992c6ec36dd393e540a124514d2ba9bfe7b51
 
 ---
 

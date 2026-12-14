@@ -1,0 +1,6 @@
+exp_name,seed,best_step,best_val_acc,test_acc,test_f1,duration_min,classwise_test_acc
+E5_label_smoothing_consistency,0,325,86.78,87.51,87.53,77.85,"[0.861, 0.965, 0.872, 0.803]"
+E5_label_smoothing_consistency,1,700,87.96,88.37,88.35,125.58,"[0.854, 0.981, 0.813, 0.887]"
+E5_label_smoothing_consistency,2,325,86.76,86.84,86.75,77.55,"[0.874, 0.978, 0.78, 0.842]"
+E5_label_smoothing_consistency,3,150,87.66,87.57,87.57,54.64,"[0.847, 0.969, 0.801, 0.886]"
+E5_label_smoothing_consistency,4,325,87.86,87.78,87.76,77.64,"[0.857, 0.975, 0.803, 0.876]"

@@ -92,7 +92,7 @@ Tujuan: mencoba meningkatkan kinerja baseline. Setiap anggota mengusulkan dan me
 | ID | Kategori | Yang Dilakukan Baseline | Perubahan Kami | Alasan / Hipotesis | PIC | Hasil |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | E1 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
-| E2 | Pembobotan *Loss* | Bobot biner *mask* XOR/AND (`0,9` / `0,1`) | **E2a:** bobot kontinu berbasis *confidence* aktual kedua jaringan (*True Agreement* `0,15–0,30`, *True Disagreement* `0,30–0,90`); **E2b:** + memori keandalan temporal $R_t(\text{idx})$ | Pada baseline, sampel *agreement* bersih hanya berbobot `0,1` sementara *XOR* ber-*confidence* rendah langsung berbobot `0,9` (memicu *drop* Seed 1 & kelas *Business*); diharapkan Acc/F1 naik & `std` menyempit | Muhammad Rafiq Ridho | **E2a (5 seed):** Acc `87,98 ± 0,34%` (`+1,05%`, `std −0,74%`), F1 `87,95 ± 0,36%` (`+1,05%`), *Business* `81,62%` (`+2,66%`), menang 5/5 seed. **E2a Ensemble:** Acc `89,16%`, F1 `89,13%`. **E2b:** *(menunggu hasil)*. [Rincian](eksperimen/E2/README.md) |
+| E2 | Pembobotan *Loss* | Bobot biner *mask* XOR/AND (`0,9` / `0,1`) | **E2a_L4:** bobot kontinu berbasis *confidence* aktual (*True Agreement* `0,15–0,30`, *True Disagreement* `0,30–0,90`); **E2b_L4:** + memori keandalan temporal per-sampel $R_t(\text{idx})$ (EMA *margin* & konsistensi kelas, $\beta = 0,80$) | Pada baseline L4, sampel *agreement* bersih hanya berbobot `0,1` sementara *XOR* ber-*confidence* rendah/fluktuatif langsung berbobot `0,9` (memicu *drop* Seed 1 `84,86%` & kelas *Business*); diharapkan Acc/F1 naik & `std` menyempit | Muhammad Rafiq Ridho | **Semua di Colab L4 (3 seed `[1,0,2]` vs Base L4 `86,56 ± 1,26%`):** **E2a_L4:** Acc `86,89 ± 0,96%` (`+0,32%`), F1 `86,85 ± 0,98%` (`+0,29%`), *Business* `79,70%` (`+1,10%`). **E2b_L4:** Acc **`88,20 ± 0,31%`** (**`+1,64%`**, `std −0,96%`), F1 **`88,19 ± 0,32%`** (**`+1,63%`**), *Business* **`82,27%`** (**`+3,67%`**), menang 3/3 seed atas Base & E2a. [Rincian](eksperimen/E2/README.md) |
 | E3 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E4 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
 | E5 | (isi) | (isi) | (isi) | (isi) | (isi) | (isi) |
@@ -115,9 +115,8 @@ Semua angka diukur pada *test set* AG News (`7.600` sampel), rata-rata `5` *seed
 | Paper (Tabel 3 — JointMatch) | 87,68% ± 0,5 | 87,64% ± 0,5 | target |
 | Baseline (JointMatch, 5 seed) | 86,93% ± 1,08% | 86,91% ± 1,07% | Tercapai (accuracy 99,14%, Macro-F1 99,16%) |
 | E1 — (isi) | (isi) | (isi) | (isi) |
-| E2a — Confidence-Guided Soft Weighting (rata-rata 5 seed) | 87,98% ± 0,34% | 87,95% ± 0,36% | Tercapai (accuracy 100,34%, Macro-F1 100,36%; +1,05% vs baseline) |
-| E2a — Confidence-Guided Soft Weighting (ensemble 5 seed) | 89,16% | 89,13% | Tercapai (accuracy 101,69%, Macro-F1 101,70%; +2,23% vs baseline) |
-| E2b — Temporal Consistency Weighting (5 seed) | (isi) | (isi) | (isi) |
+| E2a_L4 — Confidence-Guided Soft Weighting (3 seed `[1,0,2]`, Colab L4) | 86,89% ± 0,96% | 86,85% ± 0,98% | Tercapai (accuracy 99,10%, Macro-F1 99,10%; +0,32% vs baseline L4 3-seed) |
+| E2b_L4 — Confidence + Temporal Consistency Weighting (3 seed `[1,0,2]`, Colab L4) | 88,20% ± 0,31% | 88,19% ± 0,32% | Tercapai (accuracy 100,60%, Macro-F1 100,63%; +1,64% vs baseline L4 3-seed) |
 | E3 — (isi) | (isi) | (isi) | (isi) |
 | E4 — (isi) | (isi) | (isi) | (isi) |
 | E5 — (isi) | (isi) | (isi) | (isi) |

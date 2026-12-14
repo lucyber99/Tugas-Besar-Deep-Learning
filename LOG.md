@@ -11,6 +11,21 @@ Cara membaca:
 
 ---
 
+## 21. Artefak Visual E2 (`E2a_L4` & `E2b_L4`) dan Diagram Alur — 2026-12-14
+
+**File:** `eksperimen/E2/README.md`, `eksperimen/E2/hasil/E2a_L4/*` (4 PNG), `eksperimen/E2/hasil/E2b_L4/*` (4 PNG), `eksperimen/E2/hasil/alur_proses_E2a_L4.png`, `eksperimen/E2/hasil/alur_proses_E2b_L4.png`, `LOG.md`  
+**Penanggung jawab:** Muhammad Rafiq Ridho (123140197)  
+**Jenis:** pelengkapan artefak visual eksperimen `E2` & pembersihan berkas lama
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| Grafik evaluasi `E2a_L4` & `E2b_L4` belum terunggah ke `eksperimen/E2/hasil/` dan masih terdapat `eksperimen/E2/alur_eksperimen_E2a.jpg` lama | Menambahkan masing-masing 4 grafik PNG (`learning_curves.png`, `pseudo_label_quantity_quality.png`, `classwise_pseudo_labels.png`, `confmat_norm.png`) ke `eksperimen/E2/hasil/E2a_L4/` dan `eksperimen/E2/hasil/E2b_L4/`, menambahkan diagram `alur_proses_E2a_L4.png` & `alur_proses_E2b_L4.png`, serta menghapus `alur_eksperimen_E2a.jpg` dan duplikat CSV `baseline_L4` | Melengkapi bukti visual eksperimen berpasangan E2 pada Colab NVIDIA L4 dan merapikan struktur folder `eksperimen/E2/hasil/` |
+| `eksperimen/E2/README.md` merujuk pada path berkas lama | Diperbarui agar selaras dengan daftar berkas grafik & diagram alur terbaru | Konsistensi dokumentasi eksperimen E2 |
+
+**Dampak:** Seluruh artefak visual `E2a_L4` dan `E2b_L4` beserta diagram alurnya kini terdokumentasi lengkap di repositori (tidak mengubah angka hasil eksperimen).
+
+---
+
 ## 20. Screening E3-a (2 Seed) — Stabilized JointMatch (Lulus Gate) — 2026-12-14
 
 **File:** `eksperimen/E3/E3-a-stabilized.ipynb`, `eksperimen/E3/Hasil-E3-a-stabilized/*` (CSV/JSON/PNG), `eksperimen/E3/README.md`, `LOG.md`  

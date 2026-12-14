@@ -56,11 +56,11 @@
 % --- PENULIS & AFILIASI (Sesuai README.md & Institut Teknologi Sumatera) ---
 \author{
     \IEEEauthorblockN{
-        DEVINA KARTIKA - 123140036\textsuperscript{1},
+        Devina Kartika - 123140036\textsuperscript{1},
         Muhammad Rafiq Ridho - 123140197\textsuperscript{2},
         Bonifasius Ezra Mariano - 123140196\textsuperscript{3},\\
         Revolusi Al Ghifari - 123140199\textsuperscript{4},
-        ANDRYANO SHEVCHENKO LIMBONG - NI123140205\textsuperscript{5}
+        Andryano Shevchenko Limbong - 123140205\textsuperscript{5}
     }
     \IEEEauthorblockA{
         \textit{Program Studi Teknik Informatika}\\
@@ -117,13 +117,18 @@ Variasi antar-\textit{seed} pada \textit{baseline} memotivasi pengujian beberapa
 % II. RELATED WORK
 % ============================================================================
 \section{Related Work}
-Tinjauan pustaka metode klasifikasi teks terkait.
 
 \subsection{Semi-Supervised Text Classification}
-Pemanfaatan data tak berlabel melalui pseudo-labeling.
+\textit{Semi-supervised text classification} (SSTC) memanfaatkan data berlabel dan data tak berlabel untuk melatih model ketika jumlah teks yang telah dianotasi terbatas. Duarte dan Berton~\cite{duarte2023review} membahas pendekatan generatif, berbasis graf, dan \textit{self-training} dalam pembelajaran semi-terawasi untuk klasifikasi teks. Pendekatan generatif memodelkan distribusi yang mendasari data untuk membantu memperkirakan kelas. Pada pendekatan berbasis graf, dokumen direpresentasikan sebagai simpul dan hubungan antardokumen sebagai sisi, sehingga informasi dari dokumen berlabel dapat dimanfaatkan untuk mengklasifikasikan dokumen lain yang terhubung~\cite{duarte2023review}.
+
+Pendekatan \textit{pseudo-labeling} menggunakan prediksi model sebagai label sementara bagi data tak berlabel. Dalam \textit{self-training}, label sementara tersebut ditambahkan sebagai sinyal pelatihan untuk memperbarui model. Sosea dan Caragea~\cite{sosea2022aumst} mengembangkan pendekatan \textit{teacher--student} yang memanfaatkan dinamika prediksi selama pelatihan untuk menilai sampel tak berlabel. Sementara itu, Chen dkk.~\cite{chen2022sat} melalui metode SAT menggabungkan \textit{pseudo-labeling} dengan regularisasi konsistensi. SAT menentukan kekuatan relatif dua augmentasi untuk setiap teks, kemudian menggunakan prediksi dari versi beraugmentasi lemah sebagai target bagi versi beraugmentasi kuat~\cite{chen2022sat}.
+
+Keandalan \textit{pseudo-label} bergantung pada kejelasan batas antarkelas dan distribusi sampel yang terpilih. Yang dkk.~\cite{yang2023protos2} mengusulkan ProtoS2, yang menggunakan prototipe kelas untuk memperjelas pemisahan representasi dan memilih sampel di sekitar pusat kelas dengan mempertimbangkan distribusi kategori. Dari sisi pembobotan, SoftMatch~\cite{chen2023softmatch} menggunakan bobot kontinu berdasarkan keyakinan prediksi untuk menyeimbangkan jumlah dan kualitas \textit{pseudo-label} yang digunakan selama pelatihan. Dalam penelitian ini, prinsip tersebut menjadi landasan pembobotan kontinu berbasis keyakinan pada E2a dan \textit{soft thresholding} pada E4, sedangkan pemanfaatan riwayat prediksi dalam studi Sosea dan Caragea~\cite{sosea2022aumst} menjadi landasan bagi pengujian konsistensi temporal pada E2b.
 
 \subsection{Metode JointMatch}
-Dua jaringan BERT berkolaborasi lewat cross-labeling~\cite{zou2023jointmatch}.
+Zou dan Caragea~\cite{zou2023jointmatch} mengusulkan JointMatch untuk mengurangi dominasi kelas yang lebih mudah dipelajari dalam seleksi \textit{pseudo-label} dan membatasi akumulasi kesalahan selama pelatihan. JointMatch menyesuaikan ambang keyakinan berdasarkan status pembelajaran setiap kelas. Dua jaringan BERT yang diinisialisasi secara berbeda kemudian berkolaborasi melalui \textit{cross-labeling}. Setiap jaringan menghasilkan \textit{pseudo-label} dari teks beraugmentasi lemah untuk melatih jaringan pasangannya pada versi teks beraugmentasi kuat. JointMatch juga memberi bobot lebih besar pada sampel ketika prediksi kedua jaringan berbeda, sambil tetap memanfaatkan sampel dengan prediksi yang sama~\cite{zou2023jointmatch}.
+
+Penelitian ini menggunakan JointMatch sebagai \textit{baseline} dan mereproduksi skenario AG News dengan 10 contoh latih berlabel per kelas sebagaimana dilaporkan pada Tabel~3 paper rujukan~\cite{zou2023jointmatch}. Kinerja setiap varian dievaluasi pada lingkungan komputasinya masing-masing, dengan perbandingan terhadap \textit{baseline} ketika lingkungan komputasi, pembagian data, dan \textit{seed} yang digunakan sepadan. Pembobotan \textit{disagreement} dengan dua nilai tetap, kepekaan pelatihan terhadap \textit{pseudo-label} pada tahap awal, dan potensi keyakinan berlebih ketika menggunakan target \textit{hard pseudo-label} melandasi pengujian \textit{warm-up} bobot \textit{loss} tak terawasi (E1), pembobotan kontinu dan konsistensi temporal (E2), penalaan hiperparameter dan stabilisasi pelatihan (E3), \textit{soft thresholding} (E4), serta \textit{label smoothing} pada target \textit{pseudo-label} (E5).
 
 % ============================================================================
 % III. METHODOLOGY

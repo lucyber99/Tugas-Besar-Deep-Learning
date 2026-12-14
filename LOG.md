@@ -11,6 +11,53 @@ Cara membaca:
 
 ---
 
+<<<<<<< HEAD
+## 11. Notebook Eksperimen E3a & E3b (Fase 3–4) + Panduan Kaggle — 2026-12-14
+
+**File:** `eksperimen/E3/E3-a-stabilized.ipynb` (baru), `eksperimen/E3/E3-b-stabilized-retuned.ipynb` (baru), `eksperimen/E3/Hasil-E3-a-stabilized/.gitkeep`, `eksperimen/E3/Hasil-E3-b-stabilized-retuned/.gitkeep`, `HOW_TO_RUN_KAGGLE_E3A.md` (baru), `PLAN_ANDRYANO.md`, `README.md`, `LOG.md`  
+**Penanggung jawab:** Andryano (`E3`)  
+**Jenis:** implementasi notebook eksperimen (`E3a`, `E3b`) & panduan menjalankan di Kaggle
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| E3 baru memiliki `E3-lite-config-retune.ipynb`; varian stabilisasi/retune belum ada | Menambahkan `E3-a-stabilized.ipynb` (stabilisasi, hyperparameter paper tetap) dan `E3-b-stabilized-retuned.ipynb` (retune + stabilisasi), keduanya diturunkan dari notebook E3-lite dan menulis ke folder hasil masing-masing | Menjalankan Fase 3–4 `PLAN_ANDRYANO.md` sebagai kandidat perbaikan setelah E3-lite (`87,48% ± 0,91%`) belum mencapai target internal `≥88%` |
+| `NetGroup` memakai `ema_momentum` (class EMA) sebagai decay model EMA dan belum punya gradient clipping/LR scheduler | Menambahkan parameter terpisah `model_ema_decay=0,999`, `weight_decay`, `grad_clip=1,0`, `use_scheduler`, `warmup_steps`, `scheduler_total_steps`; `clip_grad_norm_` sebelum `optimizer.step()`; `LambdaLR` warmup + cosine; `scheduler_step()` sekali per supervised step; `current_lr()` dicatat ke CSV/W&B | Memisahkan class EMA dari model EMA, menstabilkan update, dan memberi LR schedule yang direncanakan untuk E3b |
+| Multi-run hanya memakai `CONFIG["seeds"]`; W&B akan meng-upload berapa pun seed yang dijalankan | Menambahkan `run_stage` (`"screening"` = seed `[0,1]`, `"full"` = seed `[0,1,2,3,4]`), `SEEDS_TO_RUN`, gate screening berbasis dev (`best_val_acc`/`best_val_f1`), dan guard W&B yang menolak upload saat screening | Menerapkan protokol screening di dev tanpa memilih config dari test; 5 run seed + 1 aggregate hanya di-upload setelah full |
+| Training hanya menyimpan `best_val_acc`; LR tidak tercatat | Menambahkan `best_val_f1` dan kolom `lr` di `training_statistics_seed*.csv`; ringkasan menyimpan parameter retune/stabilisasi | Membuat gate dev dan audit W&B dapat dilakukan tanpa membuka log training |
+| Belum ada panduan menjalankan E3a di luar Colab/lokal | Menambahkan `HOW_TO_RUN_KAGGLE_E3A.md`: setup GPU/internet, secret `WANDB_API_KEY` via `kaggle_secrets`, mode screening/full, Commit, pengambilan hasil, dan troubleshooting | Memungkinkan E3a dijalankan di Kaggle dengan hasil tetap terekam di W&B |
+| Status `PLAN_ANDRYANO.md` masih menyebut hanya Fase 2 yang sudah dibuat | Memperbarui status menjadi Fase 2–4 sudah diimplementasikan sebagai notebook; E3c–E3e belum dibuat | Menjaga dokumen rencana sesuai kondisi repo |
+
+**Dampak:**
+- **Belum ada training baru** untuk E3a/E3b; belum ada angka Accuracy/Macro-F1 baru. Kedua notebook masih berupa implementasi yang siap dijalankan.
+- Konfigurasi E3a: `lr=1e-5`, `ul_ratio=10`, `psl_threshold_h=0,98`, `ema_momentum=0,9`, `disagree_weight=0,9`, `weight_decay=0,01`, tanpa scheduler; tambahan `ema_mode=True`, `model_ema_decay=0,999`, `grad_clip=1,0`, `early_stop_tolerance=20`.
+- Konfigurasi E3b: `lr=8e-6`, `ul_ratio=12`, `psl_threshold_h=0,97`, `ema_momentum=0,95`, `disagree_weight=0,85`, `weight_decay=0,02`, warmup `50` + cosine horizon `1000`, `ema_mode=True`, `model_ema_decay=0,999`, `grad_clip=1,0`, `early_stop_tolerance=20`.
+- Hasil E3-lite `87,48% ± 0,91%` / `87,49% ± 0,89%` tetap menjadi pembanding; gate E3a memakai dev mean E3-lite (fallback baseline `87,05%` + `0,2` = `87,25%`).
+- Validasi statis: kedua notebook lolos parse JSON dan kompilasi seluruh cell Python; `MEMORY-PATCH v4` ada dan tidak ada `retain_graph`.
+- Langkah berikutnya: screening seed `0` dan `1`, cek gate dev, lalu full 5 seed + upload W&B hanya jika lulus.
+
+---
+
+## 10. Eksperimen E3-lite (Retune `CONFIG` Saja) di RTX 5060 Ti — 2026-12-14
+
+**File:** `eksperimen/E3/E3-lite-config-retune.ipynb` (baru), `eksperimen/E3/JointMatch_TubesDL/results/E3-lite-config-retune/*` (lokal, *gitignored*), W&B group `E3-lite-config-retune`, `README.md`, `LOG.md`  
+**Penanggung jawab:** Andryano (`E3`)  
+**Jenis:** eksperimen (`E3-lite-config-retune`, *config-only retune*)
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| `eksperimen/E3/E3.ipynb` masih salinan lama (masih `retain_graph=True`, tanpa `MEMORY-PATCH v4`) dan belum ada run E3 | Menambahkan `eksperimen/E3/E3-lite-config-retune.ipynb` yang diturunkan dari baseline terbaru (`MEMORY-PATCH v4`, `loss.backward()` tanpa `retain_graph`, gradient checkpointing per encoder layer) + satu cell W&B *post-hoc* di akhir notebook | Menjaga perbandingan *apple-to-apple* dengan baseline terbaru dan aman di GPU 8 GB; cell W&B membaca CSV/JSON/PNG sehingga tidak mengubah RNG/training |
+| `CONFIG` baseline: `lr=1e-5`, `ul_ratio=10`, `psl_threshold_h=0,98`, `ema_momentum=0,9`, `disagree_weight=0,9`, `early_stop_tolerance=10` | `CONFIG` E3-lite: `lr=8e-6`, `ul_ratio=12`, `psl_threshold_h=0,97`, `ema_momentum=0,95`, `disagree_weight=0,85`, `early_stop_tolerance=20`; `ema_mode=False`, `batch_size=8`, `weight_u_loss=1,0`, tanpa scheduler/gradient clipping tetap | Retune konservatif untuk menstabilkan Seed 1 dan menaikkan mean tanpa mengubah arsitektur, loss, split, atau seed |
+| Hasil E3 belum ada | Menjalankan 5 seed `[0, 1, 2, 3, 4]` di **NVIDIA RTX 5060 Ti 8 GB**; 12 artefak hasil (5 CSV statistik, 2 CSV ringkasan, `config_used.json`, 4 PNG) tersimpan di `.../results/E3-lite-config-retune/`; W&B mencatat 5 run seed + 1 run aggregate | Menyediakan bukti eksperimen dan tracking W&B; file bobot `.pt` tidak di-*commit* |
+
+**Dampak (5 Seed `[0..4]`, RTX 5060 Ti, total 292,2 menit):**
+- **Accuracy `87,48% ± 0,91%`**, **Macro-F1 `87,49% ± 0,89%`** (baseline repo `86,93% ± 1,08%` / `86,91% ± 1,07%`).
+  Selisih **`+0,55%` / `+0,58%`**, `std` menyempit **`−0,17%` / `−0,18%`**; menang **3/5 seed** pada Accuracy (4/5 pada Macro-F1).
+- Per seed `[0..4]`: Accuracy **`88,32 / 85,91 / 87,42 / 87,28 / 88,46`**; paired delta vs baseline **`+1,37 / +1,05 / −0,46 / −0,08 / +0,87`**.
+- **Seed 1 (terburuk) pulih `84,86% → 85,91%`** (`+1,05%`) dan best step bergeser `150 → 1100`, menunjukkan `early_stop_tolerance=20` memberi kesempatan recovery.
+- **Business `78,96% → 82,66%`** (`+3,70%`), tetapi **Sci/Tech `85,82% → 83,92%`** (`−1,90%`); World `+0,36%`, Sports `+0,06%`.
+- Terhadap paper (`87,68%` / `87,64%`): capaian **`99,77%` / `99,83%`** → status **TERCAPAI** (ambang `≥95%`), tetapi **belum mencapai target internal `≥88%`**. Sesuai *decision tree* `PLAN_ANDRYANO.md` (§8.4), hasil ini menjadi baseline baru untuk lanjut ke **E3a/E3b**.
+- Catatan: artefak hasil masih berada di folder output lokal `.../JointMatch_TubesDL/results/E3-lite-config-retune/` (di-*ignore* Git); penyalinan ke `eksperimen/E3/Hasil-E3-lite-config-retune/` belum dilakukan.
+=======
 ## 10. Eksperimen E5: Label Smoothing pada Unsupervised Consistency Loss — 2026-12-14
 
 **File:** `eksperimen/E5/E5.ipynb` (`Cell 0, 3, 10, 13`), `eksperimen/E5/hasil/*`, `eksperimen/E5/README.md`, `README.md`  
@@ -25,6 +72,7 @@ Cara membaca:
 - **Test Accuracy:** **`87,61% ± 0,49%`** (**`+0,68%`** vs Baseline `86,93% ± 1,08%`, std menyusut `−0,59%`, capaian **`99,92%`** dari paper `87,68%`).
 - **Test Macro-F1:** **`87,59% ± 0,51%`** (**`+0,68%`** vs Baseline `86,91% ± 1,07%`, std menyusut `−0,56%`, capaian **`99,95%`** dari paper `87,64%`).
 - **Per Kelas & Seed:** Menang di **4/5 seed** (Seed 1 melonjak `84,86% → 88,37%`, `+3,51%`; Seed 4 mencapai `87,78%`), akurasi kelas *Business* naik dari `79,0%` menjadi **`81,4%` (`+2,4%`)**, dan kesalahan *Business → Sci/Tech* turun dari `17%` menjadi `15%`.
+>>>>>>> 6d6992c6ec36dd393e540a124514d2ba9bfe7b51
 
 ---
 
@@ -129,6 +177,8 @@ disebabkan kernel masih menjalankan Cell 13 lama dari buffer editor, bukan oleh 
 
 | Tanggal | Area | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| 2026-12-14 | Eksperimen E3 (`E3a`, `E3b`) | Tambah notebook `E3-a-stabilized` dan `E3-b-stabilized-retuned` dari E3-lite: model EMA terpisah, grad clip, LR warmup + cosine (E3b), screening/full + gate dev; tambah panduan Kaggle `HOW_TO_RUN_KAGGLE_E3A.md`; belum ada training, hasil menunggu |
+| 2026-12-14 | Eksperimen E3 (`E3-lite-config-retune`) | Config-only retune 5 seed di **RTX 5060 Ti**: Acc `87,48 ± 0,91%`, F1 `87,49 ± 0,89%` (`+0,55%`/`+0,58%` vs baseline, `std` menyempit); Seed 1 pulih `84,86% → 85,91%`; Business `+3,70%` tetapi Sci/Tech `−1,90%`; belum mencapai target internal `≥88%` |
 | 2026-12-14 | Baseline README | Tambah diagram `baseline/alur_reproduksi_baseline.jpg` dan sematkan di Bagian 5 `baseline/README.md` |
 | 2026-12-14 | Eksperimen E2 (`E2a_L4`, `E2b_L4`) | Jalankan evaluasi terkontrol di **Colab L4** (`[1, 0, 2]`): `E2a_L4` (`86,89 ± 0,96%`, `+0,32%`) dan `E2b_L4` (`88,20 ± 0,31%`, **`+1,64%`**, `std −0,96%`, menang 3/3 seed); hapus *Ensemble* & `E2a.ipynb` A100 lama; perbarui `eksperimen/E2/README.md` & `README.md` |
 | 2026-12-13 | Pelaporan | `baseline/wandb_backfill.py` meng-upload 5 run seed + 1 run agregat baseline ke W&B dari CSV lokal, tanpa run ulang |

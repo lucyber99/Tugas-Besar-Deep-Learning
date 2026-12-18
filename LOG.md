@@ -11,6 +11,20 @@ Cara membaca:
 
 ---
 
+## 25. Anotasi Kode Inti Soft Thresholding di `E4.ipynb` (Blok Teks) — 2026-12-14
+
+**File:** `eksperimen/E4/E4.ipynb` (+3 cell markdown, header diperluas), `LOG.md`
+**Penanggung jawab:** E4 (nama/NIM belum diisi)
+**Jenis:** dokumentasi dalam-notebook (tanpa perubahan kode)
+
+| Sebelum | Sesudah | Alasan |
+| :--- | :--- | :--- |
+| Notebook E4 tidak menunjuk secara eksplisit di mana kode inti *soft thresholding* berada | Menambahkan **3 cell markdown** tepat di sebelah kode terkait + satu bagian peta kode di header: (1) sebelum `[CELL 10]` — agregasi loss `sum(loss*w)/sum(w)` dan peringatan confound 5,73x; (2) sebelum `[CELL 11]` — **INTI** 3 baris `compute_soft_threshold_weights` beserta rumus, tabel nilai bobot, catatan `sigma` = adaptasi, dan hasil kolaps; (3) sebelum `[CELL 13]` — empat titik pemakaian (baris 165–173, 180, 189, 91/223) termasuk kolom monitoring `soft_weight_mean` | Membuat kode inti eksperimen dapat ditemukan dan dipahami langsung dari notebook (untuk laporan, presentasi, dan tanya jawab) |
+
+**Dampak (tanpa perubahan hasil):** 26 -> **29 cell** (15 kode + 14 markdown). Verifikasi: **0 cell kode hilang dan 0 cell kode berubah** (perbandingan set sumber sebelum/sesudah), 0 *output* tersisa, seluruh cell kode lolos kompilasi. Indeks JSON cell bergeser karena penyisipan markdown — ini **penting untuk eksekusi headless**: cell harus dipilih berdasarkan label `# [CELL n]`, bukan indeks numerik.
+
+---
+
 ## 24. Hasil Run Lokal E4 (Seed 1) — Soft Thresholding Kolaps — 2026-12-14
 
 **File:** `eksperimen/E4/hasil/*` (7 CSV/JSON + 5 PNG), `eksperimen/E4/README.md`, `README.md`, `LOG.md`
